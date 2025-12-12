@@ -1,0 +1,188 @@
+{% extends 'layout/base.html' %}
+{% block content %}
+<nav class="navbar navbar-expand-lg bg-white border-bottom shadow-sm">
+  <div class="container">
+    <a class="navbar-brand fw-bold" href="/">
+      Kara<span class="text-primary">Stay.</span>
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+            data-bs-target="#mainNavbar" aria-controls="mainNavbar"
+            aria-expanded="false" aria-label="Bật/tắt menu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="mainNavbar">
+      <ul class="navbar-nav mx-auto mb-2 mb-lg-0">
+        <li class="nav-item"><a class="nav-link" href="/">Trang chủ</a></li>
+        <li class="nav-item"><a class="nav-link active" href="#">Phòng hát</a></li>
+        <li class="nav-item"><a class="nav-link" href="#">Gói giờ</a></li>
+        <li class="nav-item"><a class="nav-link" href="#">Giới thiệu</a></li>
+        <li class="nav-item"><a class="nav-link" href="#">Liên hệ</a></li>
+      </ul>
+      <div class="d-flex">
+        <a href="/login" class="btn btn-outline-secondary rounded-pill px-3">
+          Đăng nhập
+        </a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- NỘI DUNG TRANG ĐẶT PHÒNG HÁT -->
+<section class="py-5">
+  <div class="container">
+    <!-- Breadcrumb nhỏ -->
+    <div class="mb-3 small">
+      <a href="/" class="text-muted text-decoration-none">Trang chủ</a>
+      <span class="text-muted"> / </span>
+      <a href="/rooms" class="text-muted text-decoration-none">Phòng hát</a>
+      <span class="text-muted"> / </span>
+      <span class="text-dark fw-semibold">
+       fd
+      </span>
+    </div>
+
+    <div class="row justify-content-center">
+      <div class="col-lg-8 col-xl-7">
+
+        <!-- Bước 1-2-3 trên đầu (chỉ là UI, chưa cần JS) -->
+        <div class="d-flex justify-content-center gap-4 mb-4">
+          <div class="d-flex flex-column align-items-center">
+            <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center"
+                 style="width:32px;height:32px;">
+              1
+            </div>
+            <small class="mt-1 text-primary">Thông tin</small>
+          </div>
+          <div class="d-flex flex-column align-items-center">
+            <div class="rounded-circle bg-light text-muted border d-flex align-items-center justify-content-center"
+                 style="width:32px;height:32px;">
+              2
+            </div>
+            <small class="mt-1 text-muted">Thanh toán</small>
+          </div>
+          <div class="d-flex flex-column align-items-center">
+            <div class="rounded-circle bg-light text-muted border d-flex align-items-center justify-content-center"
+                 style="width:32px;height:32px;">
+              3
+            </div>
+            <small class="mt-1 text-muted">Hoàn tất</small>
+          </div>
+        </div>
+
+        <!-- CARD BOOKING INFORMATION -->
+        <div class="card border-0 shadow-sm rounded-4">
+          <div class="card-body p-4">
+
+            <h1 class="h5 fw-semibold mb-1">Booking Information</h1>
+            <p class="text-muted small mb-4">
+              Vui lòng điền các thông tin bên dưới để đặt phòng hát.
+            </p>
+
+            <!-- THÔNG TIN PHÒNG HÁT -->
+            <div class="border rounded-3 p-3 mb-3 bg-light">
+              <div class="fw-semibold small mb-1">
+              "Phòng VIP Biển Xanh"
+              </div>
+              <div class="text-muted small mb-2">
+              "Quận 1, TP. Hồ Chí Minh"
+              </div>
+              <div class="small mb-1">
+                <span class="text-muted">Loại phòng: </span>
+                <span class="fw-semibold">
+                room.room_type or "Phòng VIP"
+                </span>
+              </div>
+              <div class="small">
+                <span class="text-muted">Sức chứa tối đa: </span>
+                <span class="fw-semibold">
+                   8 người
+                </span>
+              </div>
+            </div>
+
+            <!-- FORM ĐẶT PHÒNG -->
+            <form method="post">
+
+              <!-- Thời lượng hát -->
+              <div class="mb-3">
+                <label class="form-label small mb-1">
+                  Bạn sẽ hát trong bao lâu?
+                </label>
+                <div class="row g-2 align-items-center">
+                  <div class="col-4">
+                    <input type="number"
+                           name="hours"
+                           class="form-control form-control-sm text-center"
+                           min="1"
+                           value="2">
+                  </div>
+                  <div class="col-auto">
+                    <span class="small text-muted">giờ</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Ngày -->
+              <div class="mb-3">
+                <label class="form-label small mb-1">Chọn ngày</label>
+                <input type="date"
+                       name="date"
+                       class="form-control form-control-sm">
+              </div>
+
+              <!-- Khung giờ -->
+              <div class="mb-3">
+                <label class="form-label small mb-1">Khung giờ</label>
+                <select name="time_slot" class="form-select form-select-sm">
+                  <option selected>Chọn khung giờ</option>
+                  <option>18:00 - 20:00</option>
+                  <option>20:00 - 22:00</option>
+                  <option>22:00 - 00:00</option>
+                  <option>00:00 - 02:00</option>
+                </select>
+              </div>
+
+              <!-- TÓM TẮT GIÁ -->
+              <div class="mb-4">
+                <div class="small text-muted mb-1">
+                  Bạn sẽ thanh toán khoảng
+                </div>
+                <div class="fw-bold">
+                 fd
+                  <span class="fw-normal text-muted small">/ giờ</span>
+                </div>
+                <div class="small text-muted">
+                  Tổng tiền sẽ được tính theo số giờ và khung giờ bạn chọn.
+                </div>
+              </div>
+
+              <!-- NÚT HÀNH ĐỘNG -->
+              <div class="d-grid gap-2">
+                <a href="/step02"
+   class="btn btn-primary rounded-pill d-block text-center">
+  Tiếp tục đặt phòng
+</a>
+                <a href="/rooms"
+                   class="btn btn-outline-secondary rounded-pill">
+                  Quay lại danh sách phòng
+                </a>
+              </div>
+
+            </form>
+
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+<!-- CHÂN TRANG GIỐNG TRANG CHÍNH -->
+<footer class="border-top py-3 bg-white">
+  <div class="container d-flex flex-wrap justify-content-between gap-2 small text-muted">
+    <span>Bản quyền 2024 • Mọi quyền được bảo lưu</span>
+    <span>KaraStay • Đặt phòng hát karaoke</span>
+  </div>
+</footer>
+{% endblock %}

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <title>KaraStay - Đặt phòng hát karaoke</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- Google Font (không bắt buộc) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bs-primary: #0ea5e9;
+      --bs-body-font-family: "Poppins", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    .hero-section {
+      background: radial-gradient(circle at top, #e0f2fe 0, #f8fafc 40%, #eff3fb 100%);
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #e0f2fe 0, #f8fafc 40%, #ffffff 100%);
+    }
+  </style>
+</head>
+<body>
+{% block content %}{% endblock %}
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    (function () {
+      const valueEl = document.getElementById("guest-value");
+      const minusEl = document.getElementById("guest-minus");
+      const plusEl = document.getElementById("guest-plus");
+      let value = parseInt(valueEl.value, 10) || 2;
+
+      function render() {
+        valueEl.value = value;
+      }
+
+      minusEl.addEventListener("click", function () {
+        if (value > 1) {
+          value--;
+          render();
+        }
+      });
+
+      plusEl.addEventListener("click", function () {
+        if (value < 20) {
+          value++;
+          render();
+        }
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>
+

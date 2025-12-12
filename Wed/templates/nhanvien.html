@@ -1,0 +1,222 @@
+{% extends 'layout/base.html' %}
+{% block content %}
+
+<!--
+  TRANG QUẢN LÝ PHÒNG – NHÂN VIÊN
+  Hiện tại: CHỈ CHẠY GIAO DIỆN, CHƯA CÓ BACKEND
+  - Các chỗ TODO: ... là nơi sau này bạn nối Flask (url_for, biến, v.v.)
+-->
+
+<div class="container-fluid">
+  <div class="row">
+    <!-- SIDEBAR BÊN TRÁI -->
+    <aside class="col-12 col-md-3 col-lg-2 border-end bg-white min-vh-100">
+      <div class="d-flex flex-column h-100 p-3 p-md-4">
+
+        <!-- Logo -->
+        <div class="mb-4">
+          <span class="fw-bold fs-5">Kara<span class="text-primary">Stay.</span></span>
+        </div>
+
+        <!-- Menu chính -->
+        <nav class="nav nav-pills flex-column gap-1 mb-auto small">
+          <!-- TODO: sau này đổi href="/" thành url_for('index') -->
+          <a class="nav-link rounded-pill text-secondary" href="/">Trang Chủ</a>
+
+          <!-- TODO: sau này href dùng url_for('staff_rooms') -->
+          <a class="nav-link rounded-pill text-primary bg-light" href="#">
+            Quản lý phòng
+          </a>
+
+          <a class="nav-link rounded-pill text-secondary" href="#">Trợ giúp</a>
+        </nav>
+
+        <div class="mt-4 small text-muted">
+          © 2024 KaraStay
+        </div>
+      </div>
+    </aside>
+
+    <!-- NỘI DUNG CHÍNH BÊN PHẢI -->
+    <main class="col-12 col-md-9 col-lg-10 px-3 px-md-4 py-3 py-md-4">
+
+      <!-- LỜI CHÀO NHÂN VIÊN -->
+      <!-- TODO: sau này thay "Nhân viên A" = {{ current_user_name }} -->
+      <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+        <div class="mb-2 mb-md-0">
+          <p class="small text-muted mb-1">Xin chào, Nhân viên A</p>
+          <p class="small text-muted mb-0">Chúc bạn một ngày làm việc hiệu quả</p>
+        </div>
+
+        <div class="d-flex align-items-center gap-3">
+          <div class="text-end small">
+            <div class="fw-semibold">Nhân viên A</div>
+            <div class="text-muted">Nhân viên</div>
+          </div>
+          <div class="rounded-circle bg-secondary bg-opacity-25"
+               style="width: 36px; height: 36px;"></div>
+        </div>
+      </div>
+
+      <!-- THANH LỌC & THỐNG KÊ NHANH (DEMO TĨNH) -->
+      <!-- TODO: sau này các số 5 / 2 / 3 lấy từ backend -->
+      <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 mb-md-4 small">
+        <div class="d-flex align-items-center gap-2 mb-2 mb-md-0">
+          <span class="fw-semibold">Trạng thái phòng:</span>
+          <span class="badge bg-secondary">Tổng: 5</span>
+          <span class="badge bg-success">Đang hoạt động: 2</span>
+          <span class="badge bg-outline-secondary border">
+            Trống: 3
+          </span>
+        </div>
+
+        <div class="d-flex align-items-center gap-2">
+          <!-- TODO: sau này có thể lọc theo trạng thái bằng JS / backend -->
+          <select class="form-select form-select-sm" style="width:auto;">
+            <option value="">Tất cả</option>
+            <option value="active">Đang hoạt động</option>
+            <option value="empty">Trống</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- TIÊU ĐỀ DANH SÁCH PHÒNG -->
+      <h6 class="fw-semibold mb-3">Danh sách phòng karaoke</h6>
+      <div class="row g-3">
+        <!-- PHÒNG 102-->
+        <div class="col-12 col-sm-6 col-lg-4">
+          <div class="card border-0 shadow-sm rounded-4 h-100">
+            <div class="card-body small d-flex flex-column">
+
+              <div class="d-flex justify-content-between align-items-start mb-2">
+                <div>
+                  <div class="fw-semibold">Phòng 102</div>
+                  <div class="text-muted">
+                    Giá: 250.000đ / giờ
+                  </div>
+                </div>
+                <span class="badge bg-secondary">Trống</span>
+              </div>
+
+              <p class="text-muted mb-3">
+                Phòng đang trống. Có thể nhận khách mới.
+              </p>
+
+              <div class="mt-auto d-flex justify-content-between gap-2">
+                <!-- Mở phòng -->
+                <!-- TODO: sau này submit -> staff_open_room -->
+                <form method="post" action="#">
+                  <button type="button"
+                          class="btn btn-primary btn-sm rounded-pill">
+                    Mở phòng
+                  </button>
+                </form>
+
+                <!-- Chi tiết -->
+                <a href="#"
+                   class="btn btn-outline-secondary btn-sm rounded-pill">
+                  Chi tiết
+                </a>
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+        <!-- PHÒNG 103 – ĐANG HOẠT ĐỘNG -->
+        <div class="col-12 col-sm-6 col-lg-4">
+          <div class="card border-0 shadow-sm rounded-4 h-100">
+            <div class="card-body small d-flex flex-column">
+
+              <div class="d-flex justify-content-between align-items-start mb-2">
+                <div>
+                  <div class="fw-semibold">Phòng 103</div>
+                  <div class="text-muted">
+                    Giá: 300.000đ / giờ
+                  </div>
+                </div>
+                <span class="badge bg-success">Đang hoạt động</span>
+              </div>
+
+              <div class="mb-2">
+                <div>
+                  <span class="text-muted">Giờ bắt đầu:</span>
+                  20:00
+                </div>
+                <div>
+                  <span class="text-muted">Giờ hiện tại:</span>
+                  21:10
+                </div>
+                <div>
+                  <span class="text-muted">Tiền giờ tạm tính:</span>
+                  <span class="fw-semibold text-primary">
+                    350.000đ
+                  </span>
+                </div>
+                <div>
+                  <span class="text-muted">Tiền đồ ăn:</span>
+                  <span class="fw-semibold text-primary">
+                    200.000đ
+                  </span>
+                </div>
+                <div class="mt-1">
+                  <span class="text-muted">Tổng tạm tính:</span>
+                  <span class="fw-bold text-primary">
+                    550.000đ
+                  </span>
+                </div>
+              </div>
+
+               <!-- Form thêm đồ ăn -->
+            <form class="row g-2 align-items-center">
+              <!-- chọn món -->
+              <div class="col-12 col-sm-6">
+                <!-- sau này có thể thay options bằng dữ liệu từ Flask -->
+                <select class="form-select form-select-sm" name="food_item">
+                  <option selected>Chọn món</option>
+                  <option>Khoai tây chiên</option>
+                </select>
+              </div>
+
+              <!-- số lượng -->
+              <div class="col-6 col-sm-3">
+                <input type="number"
+                       min="1"
+                       value="1"
+                       class="form-control form-control-sm"
+                       name="food_quantity"
+                       placeholder="Số lượng">
+              </div>
+
+              <!-- nút thêm -->
+              <div class="col-6 col-sm-3">
+                <button type="button" class="btn btn-outline-primary btn-sm w-100">
+                  Thêm món
+                </button>
+              </div>
+            </form>
+
+              <div class="mt-auto d-flex justify-content-between gap-2">
+                <form method="post" action="#">
+                  <button type="button"
+                          class="btn btn-success btn-sm rounded-pill">
+                    Thanh toán
+                  </button>
+                </form>
+                <a href="#"
+                   class="btn btn-outline-secondary btn-sm rounded-pill">
+                  Chi tiết
+                </a>
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </main>
+  </div>
+</div>
+
+{% endblock %}

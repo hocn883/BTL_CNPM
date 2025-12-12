@@ -1,0 +1,46 @@
+{%extends 'layout/base.html'%}
+{% block content %}
+  <div class="d-flex align-items-center justify-content-center min-vh-100">
+    <div class="container" style="max-width: 420px;">
+      <div class="text-center mb-4">
+        <a href="#" class="text-decoration-none fs-4 fw-bold text-dark">
+          Lanka<span class="text-primary">Stay.</span>
+        </a>
+      </div>
+      <div class="card shadow-sm border-0 rounded-4">
+        <div class="card-body p-4 p-md-4">
+          <h1 class="h4 fw-semibold mb-3 text-center">Đăng Nhập Tài Khoản</h1>
+
+          <form>
+            <div class="mb-3">
+              <label for="username" class="form-label small fw-semibold">Tài Khoản</label>
+              <input type="text"
+                     class="form-control form-control-sm"
+                     id="username"
+                     placeholder="Tên tài khoản....">
+            </div>
+            <div class="mb-1">
+              <label for="password" class="form-label small fw-semibold">Mật Khẩu</label>
+              <input type="password"
+                     class="form-control form-control-sm"
+                     id="password"
+                     placeholder="Mật khẩu...">
+            </div>
+            <div class="d-grid gap-2">
+              <button type="submit" class="btn btn-primary btn-sm rounded-pill">
+                Đăng Nhập
+              </button>
+              <a href="/create" class="btn btn-outline-primary btn-sm rounded-pill">
+                Đăng Ký Tài Khoản
+              </a>
+            </div>
+          </form>
+        </div>
+      </div>
+      <div class="text-center mt-3">
+        <small class="text-muted">&copy; 2024 LankaStay • All rights reserved</small>
+      </div>
+    </div>
+  </div>
+{%endblock%}
+

@@ -1,0 +1,8 @@
+    :root {
+      --bs-primary: #0ea5e9;
+      --bs-body-font-family: "Poppins", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    .hero-section {
+      background: radial-gradient(circle at top, #e0f2fe 0, #f8fafc 40%, #eff3fb 100%);
+    }

@@ -1,0 +1,157 @@
+{% extends 'layout/base.html' %}
+{% block content %}
+
+<nav class="navbar navbar-expand-lg bg-white border-bottom shadow-sm">
+  <div class="container">
+    <a class="navbar-brand fw-bold" href="/">
+      Kara<span class="text-primary">Stay.</span>
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+            data-bs-target="#mainNavbar" aria-controls="mainNavbar"
+            aria-expanded="false" aria-label="Bật/tắt menu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="mainNavbar">
+      <ul class="navbar-nav mx-auto mb-2 mb-lg-0">
+        <li class="nav-item"><a class="nav-link" href="/">Trang chủ</a></li>
+        <li class="nav-item"><a class="nav-link active" href="#">Phòng hát</a></li>
+        <li class="nav-item"><a class="nav-link" href="#">Gói giờ</a></li>
+        <li class="nav-item"><a class="nav-link" href="#">Giới thiệu</a></li>
+        <li class="nav-item"><a class="nav-link" href="#">Liên hệ</a></li>
+      </ul>
+      <div class="d-flex">
+        <a href="/login" class="btn btn-outline-secondary rounded-pill px-3">
+          Đăng nhập
+        </a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<section class="py-5">
+  <div class="container">
+
+    <div class="mb-3 small">
+      <a href="/" class="text-muted text-decoration-none">Trang chủ</a>
+      <span class="text-muted"> / </span>
+      <a href="/rooms" class="text-muted text-decoration-none">Phòng hát</a>
+      <span class="text-muted"> / </span>
+      <span class="text-dark fw-semibold">
+         room.name or "Phòng VIP Biển Xanh"
+      </span>
+    </div>
+
+    <div class="row justify-content-center">
+      <div class="col-lg-8 col-xl-7">
+
+        <!-- thanh 3 bước: bước 3 active -->
+        <div class="d-flex justify-content-center gap-4 mb-4">
+          <div class="d-flex flex-column align-items-center">
+            <div class="rounded-circle bg-primary bg-opacity-10 text-primary d-flex
+                        align-items-center justify-content-center"
+                 style="width:32px;height:32px;">
+              1
+            </div>
+            <small class="mt-1 text-primary">Thông tin</small>
+          </div>
+          <div class="d-flex flex-column align-items-center">
+            <div class="rounded-circle bg-primary bg-opacity-10 text-primary d-flex
+                        align-items-center justify-content-center"
+                 style="width:32px;height:32px;">
+              2
+            </div>
+            <small class="mt-1 text-primary">Thanh toán</small>
+          </div>
+          <div class="d-flex flex-column align-items-center">
+            <div class="rounded-circle bg-primary text-white d-flex
+                        align-items-center justify-content-center"
+                 style="width:32px;height:32px;">
+              3
+            </div>
+            <small class="mt-1 text-primary">Hoàn tất</small>
+          </div>
+        </div>
+
+        <!-- CARD HOÀN TẤT -->
+        <div class="card border-0 shadow-sm rounded-4">
+          <div class="card-body p-4 text-center">
+
+            <div class="mb-3">
+              <div class="rounded-circle bg-primary bg-opacity-10 d-inline-flex
+                          align-items-center justify-content-center"
+                   style="width:56px;height:56px;">
+                <span class="fs-4 text-primary">✓</span>
+              </div>
+            </div>
+
+            <h1 class="h5 fw-semibold mb-2">Đặt phòng thành công!</h1>
+            <p class="text-muted small mb-4">
+              Cảm ơn bạn đã đặt phòng tại KaraStay. Thông tin chi tiết đã được gửi đến email
+              hoặc số điện thoại bạn cung cấp.
+            </p>
+
+            <!-- THÔNG TIN ĐẶT PHÒNG -->
+            <div class="border rounded-3 p-3 text-start mb-3 bg-light">
+              <div class="small mb-1">
+                <span class="text-muted">Mã đặt phòng: </span>
+                <span class="fw-semibold"> booking.code or "KS123456" </span>
+              </div>
+              <div class="small mb-1">
+                <span class="text-muted">Phòng: </span>
+                <span class="fw-semibold"> room.name or "Phòng VIP Biển Xanh" </span>
+              </div>
+              <div class="small mb-1">
+                <span class="text-muted">Ngày: </span>
+                <span class="fw-semibold"> booking.date or "20/01/2025" </span>
+              </div>
+              <div class="small mb-1">
+                <span class="text-muted">Khung giờ: </span>
+                <span class="fw-semibold"> booking.time_slot or "18:00 - 20:00" </span>
+              </div>
+              <div class="small mb-1">
+                <span class="text-muted">Số giờ: </span>
+                <span class="fw-semibold"> booking.hours or 2  giờ</span>
+              </div>
+              <div class="small mb-1">
+                <span class="text-muted">Số người: </span>
+                <span class="fw-semibold">booking.people or 4  người</span>
+              </div>
+              <div class="small">
+                <span class="text-muted">Tổng thanh toán: </span>
+                <span class="fw-semibold text-primary">
+                  booking.total_price or "400.000đ"
+                </span>
+              </div>
+            </div>
+
+            <p class="small text-muted mb-4">
+              Vui lòng đến quán trước giờ hát 10–15 phút để được sắp xếp phòng tốt nhất.
+            </p>
+
+            <div class="d-grid gap-2 d-sm-flex justify-content-sm-center">
+              <a href="/" class="btn btn-primary rounded-pill px-4">
+                Về trang chủ
+              </a>
+              <a href="/rooms" class="btn btn-outline-secondary rounded-pill px-4">
+                Xem thêm phòng khác
+              </a>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<footer class="border-top py-3 bg-white">
+  <div class="container d-flex flex-wrap justify-content-between gap-2 small text-muted">
+    <span>Bản quyền 2024 • Mọi quyền được bảo lưu</span>
+    <span>KaraStay • Đặt phòng hát karaoke</span>
+  </div>
+</footer>
+
+{% endblock %}

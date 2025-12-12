@@ -1,0 +1,18 @@
+[
+  {
+    "name": "Standard-Phòng tiêu chuẩn.",
+    "text": "Phòng cho nhóm 4-5 người.",
+    "key": "standard"
+  },
+  {
+      "name": "Family-Phòng dành cho hộ gia đình.",
+    "text": "Phòng cho các nhóm gia đình.",
+    "key": "family"
+
+  },
+  {
+  "name": "VIP-Phòng thượng hạng.",
+    "text": "Phòng cho các nhóm 9-10 người.",
+    "key": "vip"
+  }
+]
