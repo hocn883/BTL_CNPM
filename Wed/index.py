@@ -1,13 +1,19 @@
-from flask import render_template, Flask
+from flask import render_template, Flask, request, redirect
+
+from Models import KhachHang
 from _init_ import app
 import dao
-
-@app.route("/")
+from flask_login import login_user, current_user,login_manager
+import hashlib
+@app.route("/",methods=["GET","POST"])
 def index():
     cate=dao.load_Loaiphong()
+    username=request.form.get("username")
+    print(username)
     return render_template("index.html", cate=cate)
-@app.route("/login")
+@app.route("/login", methods=["POST","GET"])
 def login():
+    username=request.form.get("username")
     return render_template("login.html")
 @app.route("/create")
 def logout():
@@ -28,4 +34,5 @@ def home():
 def nhanvien():
     return render_template("nhanvien.html")
 if(__name__ == "__main__"):
+
     app.run(debug=True)
