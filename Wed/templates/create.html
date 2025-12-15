@@ -1,66 +1,122 @@
 {%extends 'layout/base.html'%}
 {% block content %}
-  <div class="d-flex align-items-center justify-content-center min-vh-100">
+<div class="d-flex align-items-center justify-content-center min-vh-100">
     <div class="container" style="max-width: 480px;">
-      <div class="text-center mb-4">
-        <a href="/" class="text-decoration-none fs-4 fw-bold text-dark">
-          Lanka<span class="text-primary">Stay.</span>
-        </a>
-      </div>
-      <div class="card shadow-sm border-0 rounded-4">
-        <div class="card-body p-4 p-md-4">
-          <h1 class="h4 fw-semibold mb-3 text-center">Tạo tài khoản</h1>
-
-          <form>
-            <div class="mb-3">
-              <label for="name" class="form-label small fw-semibold">Họ và Tên</label>
-              <input type="text"
-                     class="form-control form-control-sm"
-                     id="name"
-                     placeholder="Enter your name">
-            </div>
-            <div class="mb-3">
-              <label for="email" class="form-label small fw-semibold">Email</label>
-              <input type="email"
-                     class="form-control form-control-sm"
-                     id="email"
-                     placeholder="name@gmail.com">
-            </div>
-            <div class="mb-3">
-              <label for="phone" class="form-label small fw-semibold">Số điện thoại</label>
-              <input type="tel"
-                     class="form-control form-control-sm"
-                     id="phone"
-                     placeholder="With Country Code">
-            </div>
-            <div class="mb-3">
-              <label for="username" class="form-label small fw-semibold">Tên Tài Khoản</label>
-              <input type="text"
-                     class="form-control form-control-sm"
-                     id="username"
-                     placeholder="Username">
-            </div>
-            <div class="mb-1">
-              <label for="password" class="form-label small fw-semibold">Mật Khẩu</label>
-              <input type="password"
-                     class="form-control form-control-sm"
-                     id="password"
-                     placeholder="6+ characters">
-            </div>
-            <div class="d-grid gap-2">
-              <button type="submit" class="btn btn-primary btn-sm rounded-pill">
-                Đăng Ký
-              </button>
-              <a href="#" class="btn btn-outline-primary btn-sm rounded-pill">
-                Đăng Nhập
-              </a>
-            </div>
-          </form>
+        <div class="text-center mb-4">
+            <a href="/" class="text-decoration-none fs-4 fw-bold text-dark">
+                Lanka<span class="text-primary">Stay.</span>
+            </a>
         </div>
-      </div>
-      <div class="text-center mt-3">
-        <small class="text-muted">&copy; 2024 LankaStay • All rights reserved</small>
-      </div>
+        <div class="card shadow-sm border-0 rounded-4">
+            <div class="card-body p-4 p-md-4">
+                <h1 class="h4 fw-semibold mb-3 text-center">Tạo tài khoản</h1>
+                <form method="POST">
+                    {{ form.hidden_tag() }}
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">
+                            {{ form.name.label.text }}
+                        </label>
+
+                        {{ form.name(
+                        class="form-control form-control-sm" +
+                        (" is-invalid" if form.name.errors else ""),
+                        placeholder="Enter your name"
+                        ) }}
+
+                        {% if form.name.errors %}
+                        <div class="invalid-feedback">
+                            {{ form.name.errors[0] }}
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">
+                            {{ form.email.label.text }}
+                        </label>
+
+                        {{ form.email(
+                        class="form-control form-control-sm" +
+                        (" is-invalid" if form.email.errors else ""),
+                        placeholder="name@gmail.com"
+                        ) }}
+
+                        {% if form.email.errors %}
+                        <div class="invalid-feedback">
+                            {{ form.email.errors[0] }}
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">
+                            {{ form.phone.label.text }}
+                        </label>
+
+                        {{ form.phone(
+                        class="form-control form-control-sm" +
+                        (" is-invalid" if form.phone.errors else ""),
+                        placeholder="With Country Code"
+                        ) }}
+
+                        {% if form.phone.errors %}
+                        <div class="invalid-feedback">
+                            {{ form.phone.errors[0] }}
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">
+                            {{ form.username.label.text }}
+                        </label>
+
+                        {{ form.username(
+                        class="form-control form-control-sm" +
+                        (" is-invalid" if form.username.errors else ""),
+                        placeholder="Username"
+                        ) }}
+
+                        {% if form.username.errors %}
+                        <div class="invalid-feedback">
+                            {{ form.username.errors[0] }}
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-1">
+                        <label class="form-label small fw-semibold">
+                            {{ form.password.label.text }}
+                        </label>
+
+                        {{ form.password(
+                        class="form-control form-control-sm" +
+                        (" is-invalid" if form.password.errors else ""),
+                        placeholder="6+ characters"
+                        ) }}
+
+                        {% if form.password.errors %}
+                        <div class="invalid-feedback">
+                            {{ form.password.errors[0] }}
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary btn-sm rounded-pill">
+                            Đăng Ký
+                        </button>
+                        <a href="/login" class="btn btn-outline-primary btn-sm rounded-pill">
+                            Đăng Nhập
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <div class="text-center mt-3">
+            <small class="text-muted">&copy; 2024 LankaStay • All rights reserved</small>
+        </div>
     </div>
-  </div>
+</div>
 {%endblock%}
