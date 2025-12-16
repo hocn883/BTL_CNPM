@@ -20,8 +20,8 @@
                 <li class="nav-item"><a class="nav-link" href="#">Liên hệ</a></li>
             </ul>
             <div class="d-flex">
-                <a href="/login" class="btn btn-outline-secondary rounded-pill px-3">
-                    Đăng nhập
+                <a href="" class="btn btn-outline-secondary rounded-pill px-3">
+                    {{current_user.username}}
                 </a>
             </div>
         </div>
@@ -35,7 +35,7 @@
             <a href="/rooms" class="text-muted text-decoration-none">Phòng hát</a>
             <span class="text-muted"> / </span>
             <span class="text-dark fw-semibold">
-         room.name or "Phòng VIP Biển Xanh"
+        {{p.ten_phong}}
       </span>
         </div>
         <div class="row justify-content-center">
@@ -76,44 +76,44 @@
                         </p>
                         <div class="border rounded-3 p-3 mb-3 bg-light">
                             <div class="fw-semibold small mb-1">
-                                room.name or "Phòng VIP Biển Xanh"
+                                {{p.ten_phong}}
                             </div>
                             <div class="text-muted small mb-1">
-                                room.location or "Quận 1, TP. Hồ Chí Minh"
+                                "Quận 1, TP. Hồ Chí Minh"
                             </div>
                             <div class="small mb-1">
                                 <span class="text-muted">Loại phòng: </span>
-                                <span class="fw-semibold">room.room_type or "Phòng VIP" </span>
+                                <span class="fw-semibold">{{p.loai_phong}}</span>
                             </div>
                             <div class="small mb-1">
                                 <span class="text-muted">Số giờ: </span>
-                                <span class="fw-semibold"> booking.hours or 2  giờ</span>
+                                <span class="fw-semibold">{{hours}}</span>
                             </div>
                             <div class="small mb-1">
                                 <span class="text-muted">Ngày: </span>
-                                <span class="fw-semibold">booking.date or "20/01/2025" </span>
+                                <span class="fw-semibold">{{date}}</span>
                             </div>
                             <div class="small">
                                 <span class="text-muted">Khung giờ: </span>
-                                <span class="fw-semibold">booking.time_slot or "18:00 - 20:00" </span>
+                                <span class="fw-semibold">{{time_slot}}</span>
                             </div>
                         </div>
                         <div class="mb-4">
                             <div class="d-flex justify-content-between small">
                                 <span>Giá / giờ</span>
                                 <span class="fw-semibold text-primary">
-                   room.price_per_hour or 200000đ
+                  {{p.gia_theo_gio}}00đ
                 </span>
                             </div>
                             <div class="d-flex justify-content-between small">
                                 <span>Số giờ</span>
-                                <span class="fw-semibold">booking.hours or 2 giờ</span>
+                                <span class="fw-semibold">{{hours}}</span>
                             </div>
                             <hr class="my-2">
                             <div class="d-flex justify-content-between">
                                 <span class="fw-semibold">Tổng thanh toán</span>
                                 <span class="fw-bold text-primary">
-                   booking.total_price or "400.000đ"
+                   {{hours*p.gia_theo_gio}}00đ
                 </span>
                             </div>
                             <div class="small text-muted mt-1">
@@ -137,10 +137,9 @@
                                           placeholder="Ví dụ: cần chuẩn bị thêm bánh sinh nhật, trang trí bóng bay..."></textarea>
                             </div>
                             <div class="d-grid gap-2">
-                                <a href="/step3"
-                                   class="btn btn-primary rounded-pill d-block text-center">
-                                    Xác nhận & sang bước 3
-                                </a>
+                                <button type="submit" class="btn btn-primary rounded-pill w-100">
+                                    Xác nhận & Sang bước 3
+                                </button>
                                 <a href=""
                                    class="btn btn-outline-secondary rounded-pill">
                                     Quay lại bước trước

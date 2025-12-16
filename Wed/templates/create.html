@@ -10,20 +10,27 @@
       <div class="card shadow-sm border-0 rounded-4">
         <div class="card-body p-4 p-md-4">
           <h1 class="h4 fw-semibold mb-3 text-center">Tạo tài khoản</h1>
+                {% if err_msg %}
+                <div class="alert alert-danger" role="alert">
+                    {{err_msg}}
+                </div>
+                {%endif%}
 
-          <form>
+          <form method="post">
             <div class="mb-3">
               <label for="name" class="form-label small fw-semibold">Họ và Tên</label>
               <input type="text"
                      class="form-control form-control-sm"
                      id="name"
-                     placeholder="Enter your name">
+                     placeholder="Enter your name"
+                     name="name">
             </div>
             <div class="mb-3">
               <label for="email" class="form-label small fw-semibold">Email</label>
               <input type="email"
                      class="form-control form-control-sm"
                      id="email"
+                     name="email"
                      placeholder="name@gmail.com">
             </div>
             <div class="mb-3">
@@ -31,6 +38,7 @@
               <input type="tel"
                      class="form-control form-control-sm"
                      id="phone"
+                     name="sdt"
                      placeholder="With Country Code">
             </div>
             <div class="mb-3">
@@ -38,6 +46,7 @@
               <input type="text"
                      class="form-control form-control-sm"
                      id="username"
+                     name="username"
                      placeholder="Username">
             </div>
             <div class="mb-1">
@@ -45,13 +54,22 @@
               <input type="password"
                      class="form-control form-control-sm"
                      id="password"
+                     name="password"
+                     placeholder="6+ characters">
+            </div>
+              <div class="mb-1">
+              <label for="password" class="form-label small fw-semibold">Xác Nhận Mật Khẩu</label>
+              <input type="password"
+                     class="form-control form-control-sm"
+                     id="confirm"
+                     name="confirm"
                      placeholder="6+ characters">
             </div>
             <div class="d-grid gap-2">
               <button type="submit" class="btn btn-primary btn-sm rounded-pill">
                 Đăng Ký
               </button>
-              <a href="#" class="btn btn-outline-primary btn-sm rounded-pill">
+              <a href="/Login" class="btn btn-outline-primary btn-sm rounded-pill">
                 Đăng Nhập
               </a>
             </div>

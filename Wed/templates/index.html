@@ -1,199 +1,223 @@
 {%extends 'layout/base.html'%}
 {% block content %}
-  <!-- THANH ĐIỀU HƯỚNG -->
-  <nav class="navbar navbar-expand-lg bg-white border-bottom shadow-sm">
+<!-- THANH ĐIỀU HƯỚNG -->
+<nav class="navbar navbar-expand-lg bg-white border-bottom shadow-sm">
     <div class="container">
-      <a class="navbar-brand fw-bold" href="/product">
-        Kara<span class="text-primary">Stay.</span>
-      </a>
-      <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
-              data-bs-target="#mainNavbar" aria-controls="mainNavbar"
-              aria-expanded="false" aria-label="Bật/tắt menu">
-        <span class="navbar-toggler-icon"></span>
-      </button>
+        <a class="navbar-brand fw-bold" href="/product">
+            Kara<span class="text-primary">Stay.</span>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                data-bs-target="#mainNavbar" aria-controls="mainNavbar"
+                aria-expanded="false" aria-label="Bật/tắt menu">
+            <span class="navbar-toggler-icon"></span>
+        </button>
 
-      <div class="collapse navbar-collapse" id="mainNavbar">
-        <ul class="navbar-nav mx-auto mb-2 mb-lg-0">
-          <li class="nav-item"><a class="nav-link active" href="#">Trang chủ</a></li>
-          <li class="nav-item"><a class="nav-link" href="#">Phòng hát</a></li>
-          <li class="nav-item"><a class="nav-link" href="#">Gói giờ</a></li>
-          <li class="nav-item"><a class="nav-link" href="#">Giới thiệu</a></li>
-          <li class="nav-item"><a class="nav-link" href="#">Liên hệ</a></li>
-        </ul>
-        <div class="d-flex">
-           <a href="/login" class="btn btn-outline-secondary rounded-pill px-3">
-    Đăng nhập
-  </a>
+        <div class="collapse navbar-collapse" id="mainNavbar">
+            <ul class="navbar-nav mx-auto mb-2 mb-lg-0">
+                <li class="nav-item"><a class="nav-link active" href="#">Trang chủ</a></li>
+                <li class="nav-item"><a class="nav-link" href="#">Phòng hát</a></li>
+                <li class="nav-item"><a class="nav-link" href="#">Gói giờ</a></li>
+                <li class="nav-item"><a class="nav-link" href="#">Giới thiệu</a></li>
+                <li class="nav-item"><a class="nav-link" href="#">Liên hệ</a></li>
+            </ul>
+            <div class="d-flex">
+                {%if current_user.is_authenticated%}
+                <a href="/khachhang" class="btn btn-outline-secondary rounded-pill px-3">
+                    Hi!{{current_user.username}}
+                </a>
+                <a href="/logout" class="btn btn-outline-secondary rounded-pill px-3">
+                    Đăng xuất
+                </a>
+                {%else%}
+                <a href="/Login" class="btn btn-outline-secondary rounded-pill px-3">
+                    Đăng nhập
+                </a>
+                {%endif%}
+            </div>
         </div>
-      </div>
     </div>
-  </nav>
+</nav>
 
-  <!-- PHẦN HERO -->
-  <section class="hero-section py-5">
+<!-- PHẦN HERO -->
+<section class="hero-section py-5">
     <div class="container">
-      <div class="row align-items-center g-4">
-        <!-- BÊN TRÁI: tiêu đề, mô tả -->
-        <div class="col-lg-7">
-          <div class="text-uppercase text-primary small fw-semibold mb-2" style="letter-spacing:.2em;">
-            Quên đi công việc bận rộn
-          </div>
-          <h1 class="fw-bold mb-3">
-            Đặt <span class="text-primary">phòng hát karaoke</span> cực nhanh
-          </h1>
-          <p class="text-muted mb-4">
-            Chọn phòng hát phù hợp với nhóm bạn và gia đình, từ phòng tiêu chuẩn đến phòng VIP —
-            đặt chỗ trong vài bước, không cần gọi điện.
-          </p>
-          <div class="d-flex flex-wrap align-items-center gap-3 mb-4">
-            <a href="/login"class="btn btn-primary rounded-pill px-4">
-              Đặt phòng ngay
-            </a>
-            <button class="btn btn-link text-decoration-none text-muted px-0">
-              <span class="me-1">➜</span> Khám phá phòng VIP
-            </button>
-          </div>
-        </div>
+        <div class="row align-items-center g-4">
+            <!-- BÊN TRÁI: tiêu đề, mô tả -->
+            <div class="col-lg-7">
+                <div class="text-uppercase text-primary small fw-semibold mb-2" style="letter-spacing:.2em;">
+                    Quên đi công việc bận rộn
+                </div>
+                <h1 class="fw-bold mb-3">
+                    Đặt <span class="text-primary">phòng hát karaoke</span> cực nhanh
+                </h1>
+                <p class="text-muted mb-4">
+                    Chọn phòng hát phù hợp với nhóm bạn và gia đình, từ phòng tiêu chuẩn đến phòng VIP —
+                    đặt chỗ trong vài bước, không cần gọi điện.
+                </p>
+                <div class="d-flex flex-wrap align-items-center gap-3 mb-4">
+                    <button type="submit" class="btn btn-primary rounded-pill px-4">
+                        Đặt phòng ngay
+                    </button>
+                    <button class="btn btn-link text-decoration-none text-muted px-0">
+                        <span class="me-1">➜</span> Khám phá phòng VIP
+                    </button>
+                </div>
+            </div>
 
-        <!-- BÊN PHẢI: form tìm kiếm -->
-        <div class="col-lg-5">
-          <div class="card shadow-lg border-0 rounded-4">
-            <div class="card-body">
-              <div class="d-flex justify-content-between align-items-center mb-3">
-                <h5 class="mb-0 fw-semibold">Kiểm tra phòng hát trống</h5>
-                <span class="badge text-bg-light border rounded-pill">
+            <!-- BÊN PHẢI: form tìm kiếm -->
+            <div class="col-lg-5">
+                <div class="card shadow-lg border-0 rounded-4">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h5 class="mb-0 fw-semibold">Kiểm tra phòng hát trống</h5>
+                            <span class="badge text-bg-light border rounded-pill">
                   Đặt nhanh
                 </span>
-              </div>
+                        </div>
 
-              <form onsubmit="return false;">
-                <div class="row g-3 mb-3">
-                  <!-- Số người hát (SẢN PHẨM ĐẦU VÀO) -->
-                  <div class="col-sm-6">
-                    <label class="form-label small mb-1">Số người hát</label>
-                    <div class="input-group input-group-sm">
-                      <button class="btn btn-outline-secondary" type="button" id="guest-minus">−</button>
-                      <input type="text" class="form-control text-center" id="guest-value" value="2" readonly>
-                      <button class="btn btn-outline-secondary" type="button" id="guest-plus">+</button>
+                        <form onsubmit="return false;">
+                            <div class="row g-3 mb-3">
+                                <!-- Số người hát (SẢN PHẨM ĐẦU VÀO) -->
+                                <div class="col-sm-6">
+                                    <label class="form-label small mb-1">Số người hát</label>
+                                    <div class="input-group input-group-sm">
+                                        <button class="btn btn-outline-secondary" type="button" id="guest-minus">−
+                                        </button>
+                                        <input type="text" class="form-control text-center" id="guest-value" value="2"
+                                               readonly>
+                                        <button class="btn btn-outline-secondary" type="button" id="guest-plus">+
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- KHUNG GIỜ (thay cho ĐỊA ĐIỂM) -->
+                                <div class="col-sm-6">
+                                    <label class="form-label small mb-1">Khung giờ</label>
+                                    <select class="form-select form-select-sm">
+                                        <option selected>Chọn khung giờ</option>
+                                        <option>18:00 - 20:00</option>
+                                        <option>20:00 - 22:00</option>
+                                        <option>22:00 - 00:00</option>
+                                        <option>00:00 - 02:00</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-2">
+                                <p class="mb-0 text-muted small">
+                                    Tìm phòng hát phù hợp theo số người và khung giờ mong muốn.
+                                </p>
+                                <button type="submit" class="btn btn-primary btn-sm rounded-pill px-4">
+                                    Tìm kiếm
+                                </button>
+                            </div>
+                        </form>
+
                     </div>
-                  </div>
-
-                  <!-- KHUNG GIỜ (thay cho ĐỊA ĐIỂM) -->
-                  <div class="col-sm-6">
-                    <label class="form-label small mb-1">Khung giờ</label>
-                    <select class="form-select form-select-sm">
-                      <option selected>Chọn khung giờ</option>
-                      <option>18:00 - 20:00</option>
-                      <option>20:00 - 22:00</option>
-                      <option>22:00 - 00:00</option>
-                      <option>00:00 - 02:00</option>
-                    </select>
-                  </div>
                 </div>
-
-                <div class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-2">
-                  <p class="mb-0 text-muted small">
-                    Tìm phòng hát phù hợp theo số người và khung giờ mong muốn.
-                  </p>
-                  <button type="submit" class="btn btn-primary btn-sm rounded-pill px-4">
-                    Tìm kiếm
-                  </button>
-                </div>
-              </form>
-
             </div>
-          </div>
         </div>
-      </div>
     </div>
-  </section>
+</section>
 
-  <!-- KHU VỰC SẢN PHẨM / DANH MỤC: "Phòng hát được đặt nhiều nhất" -->
-   {%for cate in cate%}
-  <section class="py-5">
-
+<!-- KHU VỰC SẢN PHẨM / DANH MỤC: "Phòng hát được đặt nhiều nhất" -->
+{%for c in cate%}
+<section class="py-5">
     <div class="container">
-      <div class="d-flex flex-wrap justify-content-between align-items-end mb-3">
-        <h2 class="h4 fw-semibold mb-0">
-          {{cate.name}}
-        </h2>
-        <p class="text-muted small mb-0">
-         {{cate.text}}
-        </p>
-      </div>
+        <div class="d-flex flex-wrap justify-content-between align-items-end mb-3">
+            <h2 class="h4 fw-semibold mb-0">
+                {{c.name}}
+            </h2>
+            <p class="text-muted small mb-0">
+                {{c.text}}
+            </p>
+        </div>
 
-      <div class="row g-3">
-        <!-- SẢN PHẨM: Phòng VIP Biển Xanh -->
-        <div class="col-12 col-sm-6 col-lg-3">
-          <article class="card h-100 shadow-sm border-0 position-relative">
-            <div class="ratio ratio-16x9 bg-primary bg-gradient bg-opacity-25"></div>
-            <span class="badge text-bg-info position-absolute top-0 start-0 m-2 rounded-pill">
+        <div class="row g-3">
+
+            {%for p in phong%}
+            {%if p.loai_phong|string==c.key|string%}
+            <div class="col-12 col-sm-6 col-lg-3">
+                <article class="card h-100 shadow-sm border-0 position-relative">
+                    <div class="ratio ratio-16x9 bg-primary bg-gradient bg-opacity-25">
+                        <img src="{{ url_for('static', filename='img/' ~ p.img) }}" class="img-fluid" alt="">
+                    </div>
+                    <span class="badge text-bg-info position-absolute top-0 start-0 m-2 rounded-pill">
               Được đặt nhiều
             </span>
-            <div class="card-body">
-              <h6 class="card-title mb-1 fw-semibold">Phòng VIP Biển Xanh</h6>
-              <p class="card-text text-muted small mb-1">Quận 1, TP. Hồ Chí Minh</p>
-              <div class="fw-semibold text-primary small">
-                250.000đ <span class="fw-normal text-muted">/ giờ</span>
-              </div>
-            </div>
-          </article>
-        </div>
+                    <div class="card-body py-3">
+                        <h6 class="card-title mb-2 fw-semibold">
+                            {{ p.ten_phong }}
+                        </h6>
 
-      </div>
+                        <p class="card-text text-muted small mb-2">
+                            Quận 1, TP. Hồ Chí Minh
+                        </p>
+
+                        <div class="fw-semibold text-primary mb-3">
+                            {{ p.gia_theo_gio }}.000đ
+                            <span class="fw-normal text-muted small">/ giờ</span>
+                        </div>
+
+                        <a href="/datphong/{{p.id}}" class="btn btn-primary btn-sm rounded-2 px-3 py-2 w-100">
+                            Đặt phòng ngay
+                        </a>
+                    </div>
+                </article>
+            </div>
+
+            {%endif%}
+
+            {%endfor%}
+        </div>
     </div>
-  </section>
-  {%endfor%}
-  <!-- PHẦN KÊU GỌI ĐỐI TÁC PHÒNG KARAOKE -->
-  <section class="pb-5">
+</section>
+{%endfor%}
+<section class="pb-5">
     <div class="container">
-      <div class="card border-0 shadow-sm rounded-4">
-        <div class="card-body p-4 p-lg-5">
-          <div class="row align-items-center g-4">
-            <div class="col-lg-7">
-              <div class="fw-semibold mb-2">
-                Kara<span class="text-primary">Stay.</span>
-              </div>
-              <h2 class="h4 fw-semibold mb-2">Trở thành đối tác phòng karaoke</h2>
-              <p class="text-muted small mb-3">
-                Đưa quán karaoke/phòng hát của bạn lên nền tảng trực tuyến, tiếp cận nhiều khách hàng hơn
-                và quản lý lịch đặt dễ dàng.
-              </p>
-              <p class="mb-3 small">
-                Đăng ký phòng hát, theo dõi khung giờ cao điểm, nhận đặt chỗ tự động —
-                tất cả gói gọn trong một hệ thống.
-              </p>
-              <button class="btn btn-primary rounded-pill px-4">
-                Đăng ký ngay
-              </button>
-            </div>
-            <div class="col-lg-5">
-              <div class="card border-0 shadow-sm rounded-4">
-                <div class="card-body text-center">
-                  <h6 class="fw-semibold mb-2">Biến mỗi đêm nhạc thành kỷ niệm</h6>
-                  <p class="text-muted small mb-0">
-                    Từ phòng nhỏ ấm cúng đến phòng VIP hiện đại,
-                    KaraStay giúp phòng hát của bạn trở thành điểm hẹn quen thuộc của khách hàng.
-                  </p>
+        <div class="card border-0 shadow-sm rounded-4">
+            <div class="card-body p-4 p-lg-5">
+                <div class="row align-items-center g-4">
+                    <div class="col-lg-7">
+                        <div class="fw-semibold mb-2">
+                            Kara<span class="text-primary">Stay.</span>
+                        </div>
+                        <h2 class="h4 fw-semibold mb-2">Trở thành đối tác phòng karaoke</h2>
+                        <p class="text-muted small mb-3">
+                            Đưa quán karaoke/phòng hát của bạn lên nền tảng trực tuyến, tiếp cận nhiều khách hàng hơn
+                            và quản lý lịch đặt dễ dàng.
+                        </p>
+                        <p class="mb-3 small">
+                            Đăng ký phòng hát, theo dõi khung giờ cao điểm, nhận đặt chỗ tự động —
+                            tất cả gói gọn trong một hệ thống.
+                        </p>
+                    </div>
+                    <div class="col-lg-5">
+                        <div class="card border-0 shadow-sm rounded-4">
+                            <div class="card-body text-center">
+                                <h6 class="fw-semibold mb-2">Biến mỗi đêm nhạc thành kỷ niệm</h6>
+                                <p class="text-muted small mb-0">
+                                    Từ phòng nhỏ ấm cúng đến phòng VIP hiện đại,
+                                    KaraStay giúp phòng hát của bạn trở thành điểm hẹn quen thuộc của khách hàng.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
                 </div>
-              </div>
             </div>
-          </div>
-        </div>
-      </div><!-- card -->
+        </div><!-- card -->
     </div>
-  </section>
+</section>
 
-  <!-- CHÂN TRANG -->
-  <footer class="border-top py-3 bg-white">
+<!-- CHÂN TRANG -->
+<footer class="border-top py-3 bg-white">
     <div class="container d-flex flex-wrap justify-content-between gap-2 small text-muted">
-      <span>Bản quyền 2024 • Mọi quyền được bảo lưu</span>
-      <span>KaraStay • Đặt phòng hát karaoke</span>
-        <a href="/home">Test</a>
+        <span>Bản quyền 2024 • Mọi quyền được bảo lưu</span>
+        <span>KaraStay • Đặt phòng hát karaoke</span>
     </div>
-  </footer>
+</footer>
 <form>
- <input type="text" class="form-control text-center" name="q" >
-<button type="sumbit">ok</button>
+    <input type="text" class="form-control text-center" name="q">
+    <button type="sumbit">ok</button>
 </form>
 {%endblock%}
