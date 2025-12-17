@@ -24,24 +24,24 @@ def Login():
             err_msg = "Sai tài khoản hoặc mật khẩu!"
 
     return render_template("login.html", err_msg=err_msg)
-@app.route("/create" ,methods=["GET","POST"])
+@app.route("/create", methods=["GET", "POST"])
 def create():
     err_msg = None
+
     if request.method == "POST":
-        data=request.form
-        password=request.form.get("password")
-        confirm=request.form.get("confirm")
-        if password != confirm:
-            err_msg="Mật khẩu xác nhận không chính xác!"
+        data = request.form
+        required = ["name", "sdt", "email", "username", "password", "confirm"]
+        if not all(data.get(f) for f in required):
+            err_msg = "Vui lòng điền đầy đủ thông tin!"
             return render_template("create.html", err_msg=err_msg)
-        u= dao.add_KH(data.get("name"), data.get("sdt"), data.get("email"), data.get("username"), data.get("password"))
-        if(u):
-            err_msg="Thông Tin đăng nhập đã được sử dụng"
+        if data.get("password") != data.get("confirm"):
+            err_msg = "Mật khẩu xác nhận không chính xác!"
             return render_template("create.html", err_msg=err_msg)
-        if data.get("password")==None or data.get("confirm")==None or data.get("username")==None or data.get("email")==None or data.get("name")==None or data.get("confirm")==None:
-            err_msg="Vui Lòng điền đầy đủ thông tin!"
-            return render_template("create.html", err_msg=err_msg)
-        err_msg="Đăng Ký Thành Công!"
+        if dao.kiemtra_trung(email=data["email"], username=data["username"], sdt=data["sdt"]):
+            err_msg = "Thông tin đăng nhập đã được sử dụng!"
+        dao.add_KH(data["name"], data["sdt"], data["email"], data["username"], data["password"])
+        err_msg = "Đăng ký thành công!"
+
     return render_template("create.html", err_msg=err_msg)
 @app.route("/logout")
 def logout():
