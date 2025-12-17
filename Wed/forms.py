@@ -8,7 +8,6 @@ class LoginForm(FlaskForm):
 		"Tài Khoản",
 		validators=[
 			DataRequired(message="Vui lòng nhập tài khoản"),
-			Length(min=3, message="Tài khoản tối thiểu 3 ký tự")
 		]
 	)
 
@@ -16,7 +15,6 @@ class LoginForm(FlaskForm):
 		"Mật Khẩu",
 		validators=[
 			DataRequired(message="Vui lòng nhập mật khẩu"),
-			Length(min=6, message="Mật khẩu tối thiểu 6 ký tự")
 		]
 	)
 
