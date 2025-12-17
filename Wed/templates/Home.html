@@ -2,132 +2,135 @@
 {% block content %}
 
 <div class="container-fluid">
-  <div class="row">
-    <!-- THANH BÊN TRÁI (SIDEBAR) -->
-    <aside class="col-12 col-md-3 col-lg-2 border-end bg-white min-vh-100">
-      <div class="d-flex flex-column h-100 p-3 p-md-4">
+    <div class="row">
+        <!-- THANH BÊN TRÁI (SIDEBAR) -->
+        <aside class="col-12 col-md-3 col-lg-2 border-end bg-white min-vh-100">
+            <div class="d-flex flex-column h-100 p-3 p-md-4">
 
-        <!-- Logo -->
-        <div class="mb-4">
-          <span class="fw-bold fs-5">Kara<span class="text-primary">Stay.</span></span>
-        </div>
+                <!-- Logo -->
+                <div class="mb-4">
+                    <span class="fw-bold fs-5">Kara<span class="text-primary">Stay.</span></span>
+                </div>
 
-        <!-- Menu chính -->
-        <nav class="nav nav-pills flex-column gap-1 mb-auto small">
-          <a class="nav-link rounded-pill text-secondary" href="/">Trang Chủ</a>
-          <a class="nav-link rounded-pill text-primary bg-light" href="#">Đơn đặt phòng</a>
-          <a class="nav-link rounded-pill text-secondary" href="#">Trợ giúp</a>
-        </nav>
+                <!-- Menu chính -->
+                <nav class="nav nav-pills flex-column gap-1 mb-auto small">
+                    <a class="nav-link rounded-pill text-secondary" href="/">Trang Chủ</a>
+                    <a class="nav-link rounded-pill text-primary bg-light" href="#">Đơn đặt phòng</a>
+                    <a class="nav-link rounded-pill text-secondary" href="#">Trợ giúp</a>
+                </nav>
 
-        <div class="mt-4 small text-muted">
-          © 2024 KaraStay
-        </div>
-      </div>
-    </aside>
+                <div class="mt-4 small text-muted">
+                    © 2024 KaraStay
+                </div>
+            </div>
+        </aside>
+        <!-- NỘI DUNG CHÍNH BÊN PHẢI -->
+        <main class="col-12 col-md-9 col-lg-10 px-3 px-md-4 py-3 py-md-4">
 
-    <!-- NỘI DUNG CHÍNH BÊN PHẢI -->
-    <main class="col-12 col-md-9 col-lg-10 px-3 px-md-4 py-3 py-md-4">
+            <!-- HÀNG TRÊN: LỜI CHÀO + THÔNG TIN NGƯỜI DÙNG -->
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+                <div class="mb-2 mb-md-0">
+                    <p class="small text-muted mb-1">Xin chào,{{current_user.username}}</p>
+                    <p class="small text-muted mb-0">Chúc bạn một ngày tốt lành</p>
+                </div>
 
-      <!-- HÀNG TRÊN: LỜI CHÀO + THÔNG TIN NGƯỜI DÙNG -->
-      <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
-        <div class="mb-2 mb-md-0">
-          <p class="small text-muted mb-1">Xin chào,{{current_user.username}}</p>
-          <p class="small text-muted mb-0">Chúc bạn một ngày tốt lành</p>
-        </div>
+                <div class="d-flex align-items-center gap-3">
+                    <button class="btn btn-sm btn-outline-secondary rounded-circle">
+                        🔔
+                    </button>
+                    <!-- thông tin tài khoản -->
+                    <div class="text-end small">
+                        <div class="fw-semibold">{{current_user.username}}</div>
+                        <div class="text-muted">Người dùng</div>
+                    </div>
 
-        <div class="d-flex align-items-center gap-3">
-          <button class="btn btn-sm btn-outline-secondary rounded-circle">
-            🔔
-          </button>
-          <!-- thông tin tài khoản -->
-          <div class="text-end small">
-            <div class="fw-semibold">{{current_user.username}}</div>
-            <div class="text-muted">Người dùng</div>
-          </div>
+                    <!-- avatar-->
+                    <div class="rounded-circle bg-secondary bg-opacity-25"
+                         style="width: 36px; height: 36px;"></div>
+                </div>
+            </div>
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 mb-md-4">
+                <div class="d-flex align-items-center gap-2 small">
+                    <select class="form-select form-select-sm" style="width:auto;">
+                        <option selected>Đơn đặt phòng</option>
+                        <option>Hoàn tiền</option>
+                    </select>
+                    <select class="form-select form-select-sm" style="width:auto;">
+                        <option selected>Tất cả trạng thái</option>
+                        <option>Đã xác nhận</option>
+                        <option>Đang xử lý</option>
+                        <option>Đã huỷ</option>
+                    </select>
+                    <button class="btn btn-primary btn-sm rounded-3">Thêm</button>
+                </div>
+            </div>
+            <h6 class="fw-semibold mb-3">Danh sách đơn đặt phòng</h6>
 
-          <!-- avatar-->
-          <div class="rounded-circle bg-secondary bg-opacity-25"
-               style="width: 36px; height: 36px;"></div>
-        </div>
-      </div>
-      <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 mb-md-4">
-        <!-- bộ lọc Đơn đặt phòng / Hoàn tiền + trạng thái + nút thêm -->
-        <div class="d-flex align-items-center gap-2 small">
-          <select class="form-select form-select-sm" style="width:auto;">
-            <option selected>Đơn đặt phòng</option>
-            <option>Hoàn tiền</option>
-          </select>
-          <select class="form-select form-select-sm" style="width:auto;">
-            <option selected>Tất cả trạng thái</option>
-            <option>Đã xác nhận</option>
-            <option>Đang xử lý</option>
-            <option>Đã huỷ</option>
-          </select>
-          <button class="btn btn-primary btn-sm rounded-3">Thêm</button>
-        </div>
-      </div>
-      <!-- TIÊU ĐỀ DANH SÁCH ĐẶT PHÒNG -->
-      <h6 class="fw-semibold mb-3">Danh sách đơn đặt phòng</h6>
-      <!--ĐƠN ĐẶT PHÒNG KARAOKE -->
-      <div class="card border-0 shadow-sm rounded-4" style="max-width: 320px;">
-        <!-- ẢNH PHÒNG HÁT -->
-        <div class="position-relative rounded-top overflow-hidden">
-          <!-- có thể thay div này bằng <img src="..."> -->
-          <div class="ratio ratio-4x3">
-            <div class="bg-dark bg-opacity-50"></div>
-          </div>
-          <span class="badge bg-primary text-white position-absolute top-0 end-0 m-2">
-            200.000đ / giờ
+            <div class="row g-4 mb-1 container">
+                {% for don in ds %}
+                <div class="col-12 col-sm-6 col-lg-3">
+                    <div class="card border-0 shadow-sm rounded-4 overflow-hidden h-100">
+                        <div class="position-relative">
+                            <img
+                                    src="{{ url_for('static', filename='img/' ~ don.phonghat.img) }}"
+                                    class="w-100"
+                                    style="height: 220px; object-fit: cover;"
+                                    alt="{{ don.phonghat.ten_phong }}"
+                            >
+                            <div class="position-absolute top-0 start-0 w-100 h-100 bg-dark bg-opacity-25"></div>
+                            <span class="badge bg-primary position-absolute top-0 end-0 m-2">
+            {{ don.phonghat.gia_theo_gio }}00đ / giờ
           </span>
-          <div class="position-absolute bottom-0 start-0 text-white fw-semibold"
-               style="padding:0.75rem;">
-            Phòng Blue Origin Fams
-          </div>
-        </div>
-        <!-- THÔNG TIN CHI TIẾT ĐẶT PHÒNG -->
-        <div class="card-body small">
-          <p class="mb-1 text-muted">Galle, Sri Lanka</p>
-          <p class="mb-1">
-            <span class="text-muted">Thời gian:</span>
-            20 Jan - 22 Jan
-          </p>
-          <p class="mb-1">
-            <span class="text-muted">Thời lượng:</span>
-            02 giờ
-          </p>
-          <p class="mb-2">
-            <span class="text-muted">Địa chỉ:</span><br>
-            Galle to Colombo Road 245, Main Street, Galle.
-          </p>
-          <p class="mb-3">
-            <span class="text-muted">Tổng thanh toán:</span>
-            <span class="fw-semibold text-primary">400.000đ</span>
-          </p>
 
-          <!-- MỤC THÊM ĐỒ ĂN & ĐỒ UỐNG -->
-          <hr class="my-3">
+                            <!-- tên phòng -->
+                            <div class="position-absolute bottom-0 start-0 w-100 p-3">
+                                <div class="fw-semibold text-white">
+                                    {{ don.phonghat.ten_phong }}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-body small d-flex flex-column">
+                            <p class="mb-2 text-muted">Quận 1, TP. Hồ Chí Minh</p>
 
-          <div class="mb-2">
-            <div class="fw-semibold mb-2">
-              Thêm món ăn & đồ uống
+                            <p class="mb-1">
+                                <span class="text-muted">Bắt đầu:</span>
+                                <span class="fw-semibold">
+              {{ don.thoi_gian_bat_dau.strftime("%H:%M") if don.thoi_gian_bat_dau else "" }}
+            </span>
+                            </p>
+
+                            <p class="mb-2">
+                                <span class="text-muted">Kết thúc:</span>
+                                <span class="fw-semibold">
+              {{ don.thoi_gian_ket_thuc.strftime("%H:%M") if don.thoi_gian_ket_thuc else "" }}
+            </span>
+                            </p>
+
+                            <p class="mb-3">
+                                <span class="text-muted">Tổng tiền:</span>
+                                <span class="fw-semibold text-primary">
+              {{ (don.phonghat.gia_theo_gio * ((don.thoi_gian_ket_thuc - don.thoi_gian_bat_dau).seconds // 3600)) | int }}.000đ
+            </span>
+                            </p>
+
+                            <hr class="my-3">
+
+                            <div class="mt-auto d-flex justify-content-end gap-3">
+                                <button class="btn btn-primary rounded-pill px-2 mg-3">
+                                    Thanh Toán
+                                </button>
+                                <button class="btn btn-outline-danger rounded-pill px-2" onclick="huyPhong({{ don.id }})">
+                                    Hủy phòng
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
             </div>
-            <!-- Ghi chú/danh sách món đã chọn (placeholder) -->
-            <div class="mt-2 text-muted small">
-              <em>Danh sách món đã chọn sẽ hiển thị tại đây.</em>
-            </div>
-          </div>
 
-          <!-- CÁC NÚT HÀNH ĐỘNG DƯỚI CARD -->
-          <div class="d-flex justify-content-end gap-2 mt-3">
-            <button class="btn btn-primary rounded-pill px-3">
-              Thanh Toán
-            </button>
-          </div>
-        </div>
-      </div>
-
-    </main>
-  </div>
+        </main>
+    </div>
 </div>
 
 {% endblock %}

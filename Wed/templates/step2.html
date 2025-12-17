@@ -83,7 +83,7 @@
                             </div>
                             <div class="small mb-1">
                                 <span class="text-muted">Loại phòng: </span>
-                                <span class="fw-semibold">{{p.loai_phong}}</span>
+                                <span class="fw-semibold">{{p.loai_phong.name}}</span>
                             </div>
                             <div class="small mb-1">
                                 <span class="text-muted">Số giờ: </span>
@@ -137,8 +137,8 @@
                                           placeholder="Ví dụ: cần chuẩn bị thêm bánh sinh nhật, trang trí bóng bay..."></textarea>
                             </div>
                             <div class="d-grid gap-2">
-                                <button type="submit" class="btn btn-primary rounded-pill w-100">
-                                    Xác nhận & Sang bước 3
+                                <button type="submit" onclick="datPhong({{p.id}},'{{time_slot}}','{{date}}',{{hours}})"class="btn btn-primary rounded-pill w-100">
+                                    Xác nhận
                                 </button>
                                 <a href=""
                                    class="btn btn-outline-secondary rounded-pill">

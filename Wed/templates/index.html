@@ -14,14 +14,16 @@
         <div class="collapse navbar-collapse" id="mainNavbar">
             <ul class="navbar-nav mx-auto mb-2 mb-lg-0">
                 <li class="nav-item"><a class="nav-link active" href="#">Trang chủ</a></li>
-                <li class="nav-item"><a class="nav-link" href="#">Phòng hát</a></li>
+                {%if current_user.is_authenticated%}
+                <li class="nav-item"><a class="nav-link" href="/Home">Phòng hát</a></li>
+                {%endif%}
                 <li class="nav-item"><a class="nav-link" href="#">Gói giờ</a></li>
                 <li class="nav-item"><a class="nav-link" href="#">Giới thiệu</a></li>
                 <li class="nav-item"><a class="nav-link" href="#">Liên hệ</a></li>
             </ul>
             <div class="d-flex">
                 {%if current_user.is_authenticated%}
-                <a href="/khachhang" class="btn btn-outline-secondary rounded-pill px-3">
+                <a href="/Home" class="btn btn-outline-secondary rounded-pill px-3">
                     Hi!{{current_user.username}}
                 </a>
                 <a href="/logout" class="btn btn-outline-secondary rounded-pill px-3">
@@ -154,7 +156,7 @@
                         </p>
 
                         <div class="fw-semibold text-primary mb-3">
-                            {{ p.gia_theo_gio }}.000đ
+                            {{ p.gia_theo_gio }}00đ
                             <span class="fw-normal text-muted small">/ giờ</span>
                         </div>
 
@@ -215,8 +217,4 @@
         <span>KaraStay • Đặt phòng hát karaoke</span>
     </div>
 </footer>
-<form>
-    <input type="text" class="form-control text-center" name="q">
-    <button type="sumbit">ok</button>
-</form>
 {%endblock%}

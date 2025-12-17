@@ -34,7 +34,6 @@ class KhachHang(User):
     ten = Column(String(100), nullable=False)
     sdt = Column(String(20))
     email = Column(String(100))
-
     dat_phongs = relationship("DatPhong", backref="khachhang")
     the_thanh_vien = relationship("TheThanhVien", backref="khachhang", uselist=False)
 
@@ -118,7 +117,8 @@ class LichSuDungThe(BaseModel):
 
 if __name__ == "__main__":
     with app.app_context():
-        db.create_all()
+        u=PhongHat(ten_phong="Phòng Gia Đình 1", suc_chua="12",gia_theo_gio="340",loai_phong=LoaiPhong.Family,img="img3.jpg")
+        db.session.add(u)
         db.session.commit()
 
 

@@ -13,21 +13,25 @@ def get_user_by_id(d):
     return User.query.get(id)
 def check_login(username,password):
     return KhachHang.query.filter_by(username=username,password=password).first()
-def add_KH(ten,sdt,email,username,password):
-    u = KhachHang.query.filter(
-        or_(KhachHang.ten==ten,
-            KhachHang.sdt == sdt,
+def add_KH(ten, sdt, email, username, password):
+    # check trùng những field cần unique
+    existed = KhachHang.query.filter(
+        or_(KhachHang.sdt == sdt,
+            KhachHang.ten == ten,
             KhachHang.email == email,
-            KhachHang.username == username,
+            KhachHang.username == username
         )
     ).first()
-    if u:
-        return u
-    u=KhachHang(ten=ten,sdt=sdt,email=email,username=username)
+
+    if existed:
+        return False
+
+    u = KhachHang(ten=ten, sdt=sdt, email=email, username=username)
     u.set_password(password)
     db.session.add(u)
     db.session.commit()
-    return None
+    return True
+
 def get_phong_by_id(id):
     return PhongHat.query.get(id)
 def kiemtraTrung(user):
