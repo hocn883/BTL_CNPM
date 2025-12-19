@@ -2,7 +2,6 @@ import hashlib
 from datetime import datetime
 import enum
 from enum import Enum
-
 from _init_ import db, app
 from flask_login import UserMixin
 from sqlalchemy import Column, Integer, String, Float, ForeignKey, DateTime
@@ -50,6 +49,9 @@ class LoaiPhong(Enum):
     Vip=1
     Family=2
     standard=3
+class TrangThaiDatPhong(Enum):
+    Da_Huy = 1
+    Xac_Nhan = 2
 class PhongHat(BaseModel):
     ten_phong = Column(String(100), nullable=False)
     suc_chua = Column(Integer, default=0)
@@ -66,9 +68,9 @@ class DatPhong(BaseModel):
     thoi_gian_bat_dau = Column(DateTime, default=datetime.utcnow, nullable=False)
     thoi_gian_ket_thuc = Column(DateTime, nullable=True)
     so_nguoi = Column(Integer, default=1)
-    trang_thai = Column(String(50), default="ChoXacNhan")
+    trang_thai = Column(db.Enum(TrangThaiDatPhong), default=TrangThaiDatPhong.Xac_Nhan)
     mon_an_phongs = relationship("MonAnPhong", backref="datphong")
-    hoa_don = relationship("HoaDon", backref="datphong", uselist=False)  # 1 đặt phòng -> 1 hóa đơn (nếu bạn muốn)
+    hoa_don = relationship("HoaDon", backref="datphong", uselist=False)
 
 
 class HoaDon(BaseModel):
@@ -101,7 +103,6 @@ class TheThanhVien(BaseModel):
     ma_kh = Column(Integer, ForeignKey( "khach_hang.id"), unique=True, nullable=False)
     ngay_cap = Column(DateTime, default=datetime.utcnow)
     diem_tich_luy = Column(Integer, default=0)
-
     lich_su = relationship("LichSuDungThe", backref="thethanhvien")
 
 
@@ -117,8 +118,6 @@ class LichSuDungThe(BaseModel):
 
 if __name__ == "__main__":
     with app.app_context():
-        u=PhongHat(ten_phong="Phòng Gia Đình 1", suc_chua="12",gia_theo_gio="340",loai_phong=LoaiPhong.Family,img="img3.jpg")
-        db.session.add(u)
         db.session.commit()
 
 

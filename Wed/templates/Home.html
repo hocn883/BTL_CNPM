@@ -55,19 +55,77 @@
                         <option selected>Đơn đặt phòng</option>
                         <option>Hoàn tiền</option>
                     </select>
-                    <select class="form-select form-select-sm" style="width:auto;">
-                        <option selected>Tất cả trạng thái</option>
-                        <option>Đã xác nhận</option>
-                        <option>Đang xử lý</option>
-                        <option>Đã huỷ</option>
+                    <select id="status_select" class="form-select form-select-sm" style="width:auto;" onchange="chuyenTrangThai()">
+                        <option value="xacnhan">Đã xác nhận</option>
+                        <option value="dahuy">Đã huỷ</option>
                     </select>
-                    <button class="btn btn-primary btn-sm rounded-3">Thêm</button>
                 </div>
             </div>
             <h6 class="fw-semibold mb-3">Danh sách đơn đặt phòng</h6>
-
-            <div class="row g-4 mb-1 container">
+            <div id="div_xacnhan"class="row g-4 mb-1 container">
                 {% for don in ds %}
+                <div class="col-12 col-sm-6 col-lg-3">
+                    <div class="card border-0 shadow-sm rounded-4 overflow-hidden h-100">
+                        <div class="position-relative">
+                            <img
+                                    src="{{ url_for('static', filename='img/' ~ don.phonghat.img) }}"
+                                    class="w-100"
+                                    style="height: 220px; object-fit: cover;"
+                                    alt="{{ don.phonghat.ten_phong }}"
+                            >
+                            <div class="position-absolute top-0 start-0 w-100 h-100 bg-dark bg-opacity-25"></div>
+                            <span class="badge bg-primary position-absolute top-0 end-0 m-2">
+            {{ don.phonghat.gia_theo_gio }}00đ / giờ
+          </span>
+
+                            <!-- tên phòng -->
+                            <div class="position-absolute bottom-0 start-0 w-100 p-3">
+                                <div class="fw-semibold text-white">
+                                    {{ don.phonghat.ten_phong }}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-body small d-flex flex-column">
+                            <p class="mb-2 text-muted">Quận 1, TP. Hồ Chí Minh</p>
+
+                            <p class="mb-1">
+                                <span class="text-muted">Bắt đầu:</span>
+                                <span class="fw-semibold">
+              {{ don.thoi_gian_bat_dau.strftime("%H:%M") if don.thoi_gian_bat_dau else "" }}
+            </span>
+                            </p>
+
+                            <p class="mb-2">
+                                <span class="text-muted">Kết thúc:</span>
+                                <span class="fw-semibold">
+              {{ don.thoi_gian_ket_thuc.strftime("%H:%M") if don.thoi_gian_ket_thuc else "" }}
+            </span>
+                            </p>
+
+                            <p class="mb-3">
+                                <span class="text-muted">Tổng tiền:</span>
+                                <span class="fw-semibold text-primary">
+              {{ (don.phonghat.gia_theo_gio * ((don.thoi_gian_ket_thuc - don.thoi_gian_bat_dau).seconds // 3600)) | int }}.000đ
+            </span>
+                            </p>
+
+                            <hr class="my-3">
+
+                            <div class="mt-auto d-flex justify-content-end gap-3">
+                                <button class="btn btn-primary rounded-pill px-2 mg-3">
+                                    Thanh Toán
+                                </button>
+                                <button class="btn btn-outline-danger rounded-pill px-2" onclick="huyPhong({{ don.id }})">
+                                    Hủy phòng
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+               <div id="div_dahuy" class="row g-4 mb-1 container d-none">
+                {% for don in ds2 %}
                 <div class="col-12 col-sm-6 col-lg-3">
                     <div class="card border-0 shadow-sm rounded-4 overflow-hidden h-100">
                         <div class="position-relative">

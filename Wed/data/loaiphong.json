@@ -2,17 +2,29 @@
   {
     "name": "Standard-Phòng tiêu chuẩn.",
     "text": "Phòng cho nhóm 4-5 người.",
-    "key": "LoaiPhong.standard"
+    "key": "standard",
+    "img": "img1.jpg",
+    "gia_phong": "300-400",
+    "suc_chua": "5-9 người",
+    "note": "“Không gian gọn gàng, vui trọn từng phút.”\n\n“Chọn đơn giản, vui hết mình.”"
   },
   {
     "name": "Family-Phòng dành cho hộ gia đình.",
     "text": "Phòng cho các nhóm gia đình.",
-    "key": "LoaiPhong.Family"
+    "key": "Family",
+    "img": "img3.jpg",
+    "gia_phong": "500-700",
+    "suc_chua": "10-13 người",
+    "note": "“Cả nhà cùng hát, kỷ niệm thêm đầy.”\n\n“Nơi tiếng hát gắn kết yêu thương.”"
 
   },
   {
   "name": "VIP-Phòng thượng hạng.",
     "text": "Phòng cho các nhóm 9-10 người.",
-    "key": "LoaiPhong.Vip"
+    "key": "Vip",
+    "img": "img2.jpg",
+    "gia_phong": "700-800",
+    "suc_chua": "15-20 người",
+    "note": "“Không gian sang trọng cho khoảnh khắc đáng nhớ.”\n\n“Hát là phải VIP.”"
   }
 ]

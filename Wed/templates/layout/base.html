@@ -33,36 +33,10 @@
 <body>
 {% block content %}{% endblock %}
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-  <script>
-    (function () {
-      const valueEl = document.getElementById("guest-value");
-      const minusEl = document.getElementById("guest-minus");
-      const plusEl = document.getElementById("guest-plus");
-      let value = parseInt(valueEl.value, 10) || 2;
-
-      function render() {
-        valueEl.value = value;
-      }
-
-      minusEl.addEventListener("click", function () {
-        if (value > 1) {
-          value--;
-          render();
-        }
-      });
-
-      plusEl.addEventListener("click", function () {
-        if (value < 20) {
-          value++;
-          render();
-        }
-      });
-
-      render();
-    })();
-  </script>
+<script src="{{ url_for('static', filename='js/base.js') }}"></script>
 <script src="{{ url_for('static', filename='js/datphong.js') }}"></script>
 <script src="{{ url_for('static', filename='js/huyphong.js') }}"></script>
+<script src="{{ url_for('static', filename='js/trangthai.js') }}"></script>
 </body>
 </html>
 

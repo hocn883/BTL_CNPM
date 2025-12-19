@@ -1,7 +1,7 @@
-function huyPhong(datphongId) {
+function huyPhong(huyphongId) {
   if (!confirm("Bạn có chắc muốn hủy phòng không?")) return;
 
-  fetch(`/api/datphong/${datphongId}/delete`, {
+  fetch(`/api/huyphong/${huyphongId}/delete`, {
     method: "POST"
   })
   .then(r => r.json())
