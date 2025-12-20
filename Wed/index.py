@@ -1,6 +1,7 @@
-from flask import render_template, Flask, request, redirect, url_for, flash, jsonify, session
-from Models import PhongHat, User, KhachHang, NhanVien, DatPhong, TrangThaiPhong, TheThanhVien,TrangThaiDatPhong
+from flask import render_template, Flask, request, redirect, url_for, flash, jsonify, session, abort
+from Models import PhongHat, User, KhachHang, NhanVien, DatPhong, TrangThaiPhong, TheThanhVien, TrangThaiDatPhong, MonAn
 from Wed import Time
+from Wed.cap_nhat_phong import cap_nhat_trang_thai
 from _init_ import app, login, db
 from datetime import datetime, timedelta
 import dao
@@ -15,8 +16,8 @@ def index():
     sl_nguoi = None
     start_time = None
     date = None
-    hours=None
-    err_msg=None
+    hours = None
+    err_msg = None
     if request.method == "POST":
         sl_nguoi = request.form.get("sl_nguoi")
         start_time = request.form.get("start_time")
@@ -24,12 +25,17 @@ def index():
         hours = request.form.get("hours")
         hours = int(request.form.get("hours", "1"))
         start_dt = datetime.strptime(f"{date} {start_time}", "%Y-%m-%d %H:%M")
+        #if start_dt< datetime.now():
+            #return render_template("index.html",err_msg="Vui lòng chọn đúng thời gian!")
         end_dt = start_dt + timedelta(hours=hours)
         phongs = dao.search_phongTrong(start_dt, end_dt, sl_nguoi)
         if not phongs:
-            err_msg="Không tìm thấy phòng trống!!"
-        cate=None
-    return render_template("index.html", cate=cate, phongs=phongs,sl_nguoi=sl_nguoi,start_time=start_time,date=date,hours=hours,err_msg=err_msg)
+            err_msg = "Không tìm thấy phòng trống!!"
+        cate = None
+    return render_template("index.html", cate=cate, phongs=phongs, sl_nguoi=sl_nguoi, start_time=start_time, date=date,
+                           hours=hours, err_msg=err_msg)
+
+
 @app.route("/datlich", methods=["GET", "POST"])
 def datlich():
     id = request.args.get("phong_id")
@@ -37,11 +43,9 @@ def datlich():
     hours = request.args.get("hours", type=float)
     date = request.args.get("date")
     time_slot = request.args.get("start_time")
-    print(id)
     if request.method == "POST":
         return redirect(url_for("step03", id=id, phong=phong, hours=hours, date=date, time_slot=time_slot))
     return render_template("step2.html", p=phong, hours=hours, date=date, time_slot=time_slot)
-
 @app.route("/Login", methods=["GET", "POST"])
 def Login():
     err_msg = None
@@ -51,7 +55,24 @@ def Login():
         user1 = dao.check_login(username, hashlib.sha256(password.encode("utf-8")).hexdigest())
         if user1:
             login_user(user1)
+            print(current_user.__class__.__name__)
             return redirect(url_for("index"))
+        else:
+            err_msg = "Sai tài khoản hoặc mật khẩu!"
+
+    return render_template("login.html", err_msg=err_msg)
+
+
+@app.route("/Login_nhanvien", methods=["GET", "POST"])
+def Login_nhanvien():
+    err_msg = None
+    if request.method == "POST":
+        username = request.form.get("username")
+        password = request.form.get("password")
+        user1 = dao.check_login_nhanvien(username, hashlib.sha256(password.encode("utf-8")).hexdigest())
+        if user1:
+            login_user(user1)
+            return redirect(url_for("nhanvien"))
         else:
             err_msg = "Sai tài khoản hoặc mật khẩu!"
 
@@ -90,10 +111,9 @@ def logout():
 
 @app.route("/Home")
 def Home():
-    ds = DatPhong.query.filter_by(ma_kh=current_user.id,trang_thai=TrangThaiDatPhong.Xac_Nhan).all()
+    ds = DatPhong.query.filter_by(ma_kh=current_user.id, trang_thai=TrangThaiDatPhong.Xac_Nhan).all()
     ds2 = DatPhong.query.filter_by(ma_kh=current_user.id, trang_thai=TrangThaiDatPhong.Da_Huy).all()
-
-    return render_template("Home.html", ds=ds,ds2=ds2)
+    return render_template("Home.html", ds=ds, ds2=ds2)
 
 
 @app.route("/datphong/<string:loaiphong>", methods=["GET", "POST"])
@@ -101,7 +121,6 @@ def datphong(loaiphong):
     err_msg = None
     if not current_user.is_authenticated:
         return redirect(url_for("Login"))
-
     now = datetime.now()
     today = now.strftime("%Y-%m-%d")
     hour = now.strftime("%H:00")
@@ -116,7 +135,6 @@ def datphong(loaiphong):
                                err_msg="Rất tiếc, hiện tại không có phòng phù hợp với lựa chọn của bạn. Vui lòng thử lại khung giờ hoặc ngày khác.")
     else:
         id = phong.id
-
     if request.method == "POST":
         hours = request.form.get("hours", "1")
         date = (request.form.get("date") or "").strip()
@@ -163,9 +181,10 @@ def api_datphong():
 @login_required
 def api_delete_datphong(huyphongId):
     dp = DatPhong.query.get(huyphongId)
-    dp.trang_thai=TrangThaiDatPhong.Da_Huy
+    dp.trang_thai = TrangThaiDatPhong.Da_Huy
     db.session.commit()
     return jsonify(ok=True), 200
+
 
 @app.route("/step3", methods=["GET", "POST"])
 def step03():
@@ -174,7 +193,6 @@ def step03():
     hours = request.args.get("hours", type=float)
     date = request.args.get("date")
     time_slot = request.args.get("time_slot")
-
     return render_template("step3.html", p=phong, hours=hours, date=date, time_slot=time_slot)
 
 
@@ -185,9 +203,18 @@ def khachhang():
 
 @app.route("/nhanvien")
 def nhanvien():
-    return render_template("nhanvien.html")
-
-
+    if not isinstance(current_user, NhanVien):
+        return redirect(url_for('index'))
+    cap_nhat_trang_thai()
+    phong = PhongHat.query.all()
+    mon=MonAn.query.all()
+    for p in phong:
+        p.don_dang_hoat_dong = dao.lay_don_dang_hoat_dong_cua_phong(p.id)
+    count_phong = dao.count_PhongHat()
+    count_phonghat = dao.count_PhongHatTrong()
+    count_phonghat_hoatdong = dao.count_PhongDangHoatDong()
+    return render_template("nhanvien.html", phong=phong, count_phong=count_phong, count_phonghat=count_phonghat,
+                           count_phonghat_hoatdong=count_phonghat_hoatdong,mons=mon)
 @login.user_loader
 def load_user(id):
     u = KhachHang.query.get(int(id))

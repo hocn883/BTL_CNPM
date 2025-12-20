@@ -22,16 +22,25 @@
                 <li class="nav-item"><a class="nav-link" href="#">Liên hệ</a></li>
             </ul>
             <div class="d-flex">
-                {%if current_user.is_authenticated%}
+                {%if current_user.is_authenticated %}
+                {%if current_user.__class__.__name__=="KhachHang"%}
                 <a href="/Home" class="btn btn-outline-secondary rounded-pill px-3">
                     Hi!{{current_user.username}}
                 </a>
+                {%else%}
+                  <a href="/nhanvien" class="btn btn-outline-secondary rounded-pill px-3">
+                    Hi!{{current_user.username}}
+                </a>
+                {%endif%}
                 <a href="/logout" class="btn btn-outline-secondary rounded-pill px-3">
                     Đăng xuất
                 </a>
                 {%else%}
-                <a href="/Login" class="btn btn-outline-secondary rounded-pill px-3">
-                    Đăng nhập
+                  <a href="/Login" class="btn btn-outline-secondary rounded-pill px-3">
+                    Khách Hàng
+                </a>
+                  <a href="/Login_nhanvien" class="btn btn-outline-secondary rounded-pill px-3">
+                    Nhân Viên
                 </a>
                 {%endif%}
             </div>
@@ -141,6 +150,16 @@
                                         <option value="3">3</option>
                                         <option value="4">4</option>
                                         <option value="5">5</option>
+                                        <option value="6">6</option>
+                                        <option value="7">7</option>
+                                        <option value="8">8</option>
+                                        <option value="9">10</option>
+                                        <option value="9">11</option>
+                                        <option value="9">12</option>
+                                        <option value="9">13</option>
+                                        <option value="9">14</option>
+                                        <option value="9">15</option>
+
                                     </select>
                                 </div>
                             </div>

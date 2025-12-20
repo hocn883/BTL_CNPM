@@ -1,4 +1,4 @@
-from Models import TrangThaiDatPhong
+from Models import TrangThaiDatPhong,NhanVien,TrangThaiPhong
 from _init_ import app,db
 from sqlalchemy import or_
 import json
@@ -15,6 +15,8 @@ def get_user_by_id(d):
     return User.query.get(id)
 def check_login(username,password):
     return KhachHang.query.filter_by(username=username,password=password).first()
+def check_login_nhanvien(username,password):
+    return NhanVien.query.filter_by(username=username,password=password).first()
 def add_KH(ten, sdt, email, username, password):
     existed = KhachHang.query.filter(
         or_(KhachHang.sdt == sdt,
@@ -80,3 +82,25 @@ def kiemtraTrung(user):
         if KhachHang.query.filter_by(sdt=user.sdt).first():
             return "Số điện thoại"
         return None
+def lay_don_dang_hoat_dong_cua_phong(phong_id):
+    now = datetime.now()
+
+    return (
+        DatPhong.query
+        .filter(
+            DatPhong.ma_phong == phong_id,
+            DatPhong.trang_thai == TrangThaiDatPhong.Xac_Nhan,
+            DatPhong.thoi_gian_bat_dau <= now,
+            or_(
+                DatPhong.thoi_gian_ket_thuc == None,
+                DatPhong.thoi_gian_ket_thuc > now
+            )
+        )
+       .first()
+    )
+def count_PhongHat():
+    return PhongHat.query.count()
+def count_PhongHatTrong():
+    return PhongHat.query.filter_by( trang_thai=TrangThaiPhong.Trong).count()
+def count_PhongDangHoatDong():
+    return count_PhongHat() - count_PhongHatTrong()
