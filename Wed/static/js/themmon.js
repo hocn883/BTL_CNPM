@@ -1,18 +1,26 @@
-function themMon(ma_mon) {
-  fetch("/api/datmon", {
+function themMon(phong_id) {
+  const foodEl = document.getElementById("food");
+  const qtyEl  = document.getElementById("qty");
+  const mon = foodEl.value;
+  const sl  = qtyEl.value;
+  if (!mon || !sl) {
+    alert("Vui lòng chọn món và nhập số lượng!");
+    return;
+  }
+  else{
+  fetch("/api/dat_mon", {
     method: "POST",
     headers: {
       "Content-Type": "application/json"
     },
     body: JSON.stringify({
-      "id":ma_mon
+      mon_id: mon,
+      so_luong: sl,
+      dp_id:phong_id
     })
   })
   .then(res => res.json())
-  .then(data => {
-    console.log("Server trả về:", data);
-  })
-  .catch(err => {
-    console.error("Lỗi:", err);
-  });
+  .then(data => {console.info(data);})
+
+  }
 }

@@ -1,8 +1,10 @@
 from flask import render_template, Flask, request, redirect, url_for, flash, jsonify, session, abort
-from Models import PhongHat, User, KhachHang, NhanVien, DatPhong, TrangThaiPhong, TheThanhVien, TrangThaiDatPhong, MonAn
+from Models import PhongHat, User, KhachHang, NhanVien, DatPhong, TrangThaiPhong, TheThanhVien, TrangThaiDatPhong, \
+    MonAn, MonAnPhong
 from Wed import Time
 from Wed.cap_nhat_phong import cap_nhat_trang_thai
 from _init_ import app, login, db
+import utils
 from datetime import datetime, timedelta
 import dao
 from flask_login import login_user, current_user, login_manager, logout_user, login_required
@@ -25,8 +27,8 @@ def index():
         hours = request.form.get("hours")
         hours = int(request.form.get("hours", "1"))
         start_dt = datetime.strptime(f"{date} {start_time}", "%Y-%m-%d %H:%M")
-        #if start_dt< datetime.now():
-            #return render_template("index.html",err_msg="Vui lòng chọn đúng thời gian!")
+        # if start_dt< datetime.now():
+        # return render_template("index.html",err_msg="Vui lòng chọn đúng thời gian!")
         end_dt = start_dt + timedelta(hours=hours)
         phongs = dao.search_phongTrong(start_dt, end_dt, sl_nguoi)
         if not phongs:
@@ -46,6 +48,8 @@ def datlich():
     if request.method == "POST":
         return redirect(url_for("step03", id=id, phong=phong, hours=hours, date=date, time_slot=time_slot))
     return render_template("step2.html", p=phong, hours=hours, date=date, time_slot=time_slot)
+
+
 @app.route("/Login", methods=["GET", "POST"])
 def Login():
     err_msg = None
@@ -207,14 +211,15 @@ def nhanvien():
         return redirect(url_for('index'))
     cap_nhat_trang_thai()
     phong = PhongHat.query.all()
-    mon=MonAn.query.all()
+    mon = MonAn.query.all()
     for p in phong:
         p.don_dang_hoat_dong = dao.lay_don_dang_hoat_dong_cua_phong(p.id)
     count_phong = dao.count_PhongHat()
     count_phonghat = dao.count_PhongHatTrong()
     count_phonghat_hoatdong = dao.count_PhongDangHoatDong()
     return render_template("nhanvien.html", phong=phong, count_phong=count_phong, count_phonghat=count_phonghat,
-                           count_phonghat_hoatdong=count_phonghat_hoatdong,mons=mon)
+                           count_phonghat_hoatdong=count_phonghat_hoatdong, mons=mon)
+
 @login.user_loader
 def load_user(id):
     u = KhachHang.query.get(int(id))

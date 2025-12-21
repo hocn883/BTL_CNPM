@@ -149,7 +149,7 @@
                                 </div>
 
                                 <div class="d-flex justify-content-between small mb-2">
-                                    <span class="text-muted">Tiền đồ ăn</span>
+                                    <span class="text-muted tien_an">Tiền đồ ăn</span>
                                     <span class="fw-bold text-primary">
               200.000đ
             </span>
@@ -164,19 +164,17 @@
                             </div>
                             <div class="p-3 rounded-4 bg-light border mb-3">
                                 <div class="fw-semibold small mb-2">Thêm món</div>
-                                <form class="row g-2 align-items-center">
+                                <div class="row g-2 align-items-center">
                                     <div class="col-12">
                                         <select class="form-select form-select-sm" id="food" name="food_item">
-                                            <option selected>Chọn món</option>
+                                            <option selected value="">Chọn món</option>
                                             {%for mon in mons%}
-                                            <option>{{mon.ten_mon}}-{{mon.gia_niem_yet}}00 VNĐ</option>
+                                            <option value="{{mon.id}}">{{mon.ten_mon}}-{{mon.gia_niem_yet}}00 VNĐ</option>
                                             {%endfor%}
                                         </select>
-                                        <select class="form-select form-select-sm" name="food_item">
-                                            <option selected>Món đã chọn</option>
+                                        <select class="form-select form-select-sm" >
                                         </select>
                                     </div>
-
                                     <div class="col-6">
                                         <input type="number"
                                                min="1"
@@ -186,13 +184,12 @@
                                                id="qty"
                                                placeholder="Số lượng">
                                     </div>
-
                                     <div class="col-6">
-                                        <button type="submit" class="btn btn-outline-primary btn-sm w-100 rounded-pill">
+                                        <button class="btn btn-outline-primary btn-sm w-100 rounded-pill">
                                             Thêm
                                         </button>
                                     </div>
-                                </form>
+                                </div>
                             </div>
 
                             <div class="mt-auto d-flex gap-2">
