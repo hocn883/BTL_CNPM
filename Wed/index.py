@@ -4,7 +4,6 @@ from Models import PhongHat, User, KhachHang, NhanVien, DatPhong, TrangThaiPhong
 from Wed import Time
 from Wed.cap_nhat_phong import cap_nhat_trang_thai
 from _init_ import app, login, db
-import utils
 from datetime import datetime, timedelta
 import dao
 from flask_login import login_user, current_user, login_manager, logout_user, login_required
@@ -219,6 +218,7 @@ def nhanvien():
     count_phonghat_hoatdong = dao.count_PhongDangHoatDong()
     return render_template("nhanvien.html", phong=phong, count_phong=count_phong, count_phonghat=count_phonghat,
                            count_phonghat_hoatdong=count_phonghat_hoatdong, mons=mon)
+
 
 @login.user_loader
 def load_user(id):

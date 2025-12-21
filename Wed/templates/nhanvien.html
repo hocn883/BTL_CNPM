@@ -148,7 +148,10 @@
             </span>
                                 </div>
 
+                                   <ul class="js-food-list list-unstyled mb-0"></ul>
+
                                 <div class="d-flex justify-content-between small mb-2">
+
                                     <span class="text-muted tien_an">Tiền đồ ăn</span>
                                     <span class="fw-bold text-primary">
               200.000đ
@@ -166,26 +169,26 @@
                                 <div class="fw-semibold small mb-2">Thêm món</div>
                                 <div class="row g-2 align-items-center">
                                     <div class="col-12">
-                                        <select class="form-select form-select-sm" id="food" name="food_item">
+                                        <select class="form-select form-select-sm js-food" id="food" name="food_item">
                                             <option selected value="">Chọn món</option>
                                             {%for mon in mons%}
-                                            <option value="{{mon.id}}">{{mon.ten_mon}}-{{mon.gia_niem_yet}}00 VNĐ</option>
+                                           <option value="{{ mon.id }}" data-name="{{ mon.ten_mon }}">
+    {{ mon.ten_mon }} - {{ mon.gia_niem_yet }}00 VNĐ
+</option>
                                             {%endfor%}
-                                        </select>
-                                        <select class="form-select form-select-sm" >
                                         </select>
                                     </div>
                                     <div class="col-6">
                                         <input type="number"
                                                min="1"
                                                value="1"
-                                               class="form-control form-control-sm"
+                                               class="form-control form-control-sm js-qty"
                                                name="food_quantity"
                                                id="qty"
                                                placeholder="Số lượng">
                                     </div>
                                     <div class="col-6">
-                                        <button class="btn btn-outline-primary btn-sm w-100 rounded-pill">
+                                        <button class="btn btn-outline-primary btn-sm w-100 rounded-pill js-add">
                                             Thêm
                                         </button>
                                     </div>
