@@ -45,6 +45,7 @@ def index():
 
 @app.route("/datlich", methods=["GET", "POST"])
 def datlich():
+
 	id = request.args.get("phong_id")
 	phong = dao.get_phong_by_id(id)
 	hours = request.args.get("hours", type=float)
@@ -128,7 +129,7 @@ def Home():
 	ds2 = DatPhong.query.filter_by(ma_kh=current_user.id, trang_thai=TrangThaiDatPhong.Da_Huy).all()
 	return render_template("Home.html", ds=ds, ds2=ds2)
 
-
+# Đặt phòng ngay đặt theo lại phòng
 @app.route("/datphong/<string:loaiphong>", methods=["GET", "POST"])
 def datphong(loaiphong):
 	err_msg = None
@@ -165,31 +166,30 @@ def datphong(loaiphong):
 
 @app.route("/step02", methods=["GET", "POST"])
 def step02():
-	id = request.args.get("id")
-	phong = dao.get_phong_by_id(id)
-	hours = request.args.get("hours", type=float)
-	date = request.args.get("date")
-	time_slot = request.args.get("time_slot")
-	if request.method == "POST":
-		return redirect(
-			url_for("step03", id=id, phong=phong, hours=hours, date=date, time_slot=time_slot))
-	return render_template("step2.html", p=phong, hours=hours, date=date, time_slot=time_slot)
+    id = request.args.get("id")
+    phong = dao.get_phong_by_id(id)
+    hours = request.args.get("hours", type=float)
+    date = request.args.get("date")
+    time_slot = request.args.get("time_slot")
+    if request.method == "POST":
+        return redirect(url_for("step03", id=id, phong=phong, hours=hours, date=date, time_slot=time_slot))
+    return render_template("step2.html", p=phong, hours=hours, date=date, time_slot=time_slot)
 
 
 @app.route("/api/datphong", methods=["GET", "POST"])
 def api_datphong():
-	id = request.json.get("id")
-	time_slot = request.json.get("time_slot")
-	date = request.json.get("date")
-	hours = request.json.get("hours")
-	start_dt = datetime.strptime(f"{date} {time_slot}", "%Y-%m-%d %H:%M")
-	end_dt = start_dt + timedelta(hours=hours)
-	p = dao.get_phong_by_id(id)
-	dat_phong = DatPhong(ma_phong=id, ma_kh=current_user.id, thoi_gian_bat_dau=start_dt,
-						 thoi_gian_ket_thuc=end_dt)
-	db.session.add(dat_phong)
-	db.session.commit()
-	return jsonify({})
+    id = request.json.get("id")
+    time_slot = request.json.get("time_slot")
+    date = request.json.get("date")
+    hours = request.json.get("hours")
+    start_dt = datetime.strptime(f"{date} {time_slot}", "%Y-%m-%d %H:%M")
+    end_dt = start_dt + timedelta(hours=hours)
+    p = dao.get_phong_by_id(id)
+    dat_phong = DatPhong(ma_phong=id, ma_kh=current_user.id, thoi_gian_bat_dau=start_dt,
+                         thoi_gian_ket_thuc=end_dt)
+    db.session.add(dat_phong)
+    db.session.commit()
+    return jsonify({})
 
 
 @app.route("/api/huyphong/<int:huyphongId>/delete", methods=["POST"])
