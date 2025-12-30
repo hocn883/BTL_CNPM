@@ -192,13 +192,13 @@ def api_datphong():
     return jsonify({})
 
 
-@app.route("/api/huyphong/<int:huyphongId>/delete", methods=["POST"])
+@app.route("/api/huyphong/<int:huyphongId>", methods=["POST"])
 @login_required
 def api_delete_datphong(huyphongId):
 	dp = DatPhong.query.get(huyphongId)
 	dp.trang_thai = TrangThaiDatPhong.Da_Huy
 	db.session.commit()
-	return jsonify(ok=True), 200
+	return jsonify(ok=True)
 
 
 @app.route("/step3", methods=["GET", "POST"])
