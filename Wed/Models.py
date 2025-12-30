@@ -8,7 +8,7 @@ from flask_login import UserMixin
 from sqlalchemy import Column, Integer, String, Float, ForeignKey, DateTime
 from sqlalchemy.orm import relationship
 
-from _init_ import db, app
+from Wed._init_ import db, app
 
 
 class BaseModel(db.Model):

@@ -2,28 +2,16 @@ import hashlib
 from datetime import datetime, timedelta
 
 from flask import render_template, request, redirect, url_for, jsonify
-from flask_login import login_user, current_user, logout_user, login_required
-
-from . import Time, dao
-from Wed.Models import (PhongHat, KhachHang, NhanVien, DatPhong, TheThanhVien,
-					TrangThaiDatPhong, MonAn)
-from Wed.admin.views import MonAnAdmin, DashboardView, PhongHatAdmin, KhachHangAdmin, NhanVienAdmin
 from flask_admin import Admin
-from Wed._init_ import app, login, db
-from Wed.cap_nhat_phong import cap_nhat_trang_thai
-import hashlib
-from datetime import datetime, timedelta
-
-from flask import render_template, request, redirect, url_for, jsonify
 from flask_login import login_user, current_user, logout_user, login_required
 
-import dao
-from Models import PhongHat, KhachHang, NhanVien, DatPhong, TrangThaiPhong, TheThanhVien, \
-	TrangThaiDatPhong, \
-	MonAn, MonAnPhong, HoaDon, LichSuDungThe
 from Wed import Time
+from Wed import dao
+from Wed.Models import (PhongHat, KhachHang, NhanVien, DatPhong, TrangThaiPhong, TheThanhVien, \
+						TrangThaiDatPhong, MonAn, MonAnPhong, HoaDon, LichSuDungThe)
+from Wed._init_ import app, login, db
+from Wed.admin.views import MonAnAdmin, DashboardView, PhongHatAdmin, KhachHangAdmin, NhanVienAdmin
 from Wed.cap_nhat_phong import cap_nhat_trang_thai
-from _init_ import app, login, db
 
 
 @app.route("/", methods=["GET", "POST"])

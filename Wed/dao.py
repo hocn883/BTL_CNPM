@@ -1,24 +1,19 @@
-import hashlib
+import json
 import json
 import os
 from datetime import datetime, timedelta
 
-from sqlalchemy import or_
-
-from .Models import PhongHat, User, KhachHang, DatPhong, LoaiPhong, HoaDon
-from .Models import TrangThaiDatPhong, NhanVien, TrangThaiPhong
-from Wed._init_ import db
-
-from datetime import datetime, timedelta
 from sqlalchemy import or_, extract
 
-from Models import PhongHat, User, KhachHang, DatPhong, LoaiPhong
-from Models import TrangThaiDatPhong, NhanVien, TrangThaiPhong
-from _init_ import app, db
+from Wed.Models import HoaDon
+from Wed.Models import PhongHat, User, KhachHang, DatPhong, LoaiPhong, TrangThaiDatPhong, NhanVien, \
+	TrangThaiPhong
+from Wed._init_ import db
 
 
 def load_Loaiphong():
-	with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "loaiphong.json"), encoding="utf-8") as f:
+	with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "loaiphong.json"),
+			  encoding="utf-8") as f:
 		return json.load(f)
 
 
