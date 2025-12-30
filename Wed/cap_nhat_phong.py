@@ -1,7 +1,7 @@
 from sqlalchemy import exists, and_,or_,update
-from _init_ import db,app
+from Wed._init_ import db,app
 from datetime import datetime
-from Models import DatPhong,PhongHat,TrangThaiDatPhong,TrangThaiPhong
+from Wed.Models import DatPhong,PhongHat,TrangThaiDatPhong,TrangThaiPhong
 
 def cap_nhat_trang_thai():
     now = datetime.now()

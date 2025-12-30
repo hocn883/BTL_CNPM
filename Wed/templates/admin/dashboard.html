@@ -1,0 +1,50 @@
+{% extends 'admin/master.html' %}
+{% block body %}
+
+<div class="container-fluid">
+	<h1 class="mt-4">Dashboard</h1>
+
+	<div class="row">
+		<div class="col-md-6">
+			<div class="card">
+				<div class="card-body">
+					<h5>Tổng đặt phòng</h5>
+					<h2>{{ total_booking }}</h2>
+				</div>
+			</div>
+		</div>
+
+		<div class="col-md-6">
+			<div class="card">
+				<div class="card-body">
+					<h5>Tổng doanh thu</h5>
+					<h2>{{ "{:,.0f}".format(total_revenue) }} ₫</h2>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div class="card mt-4">
+		<div class="card-body">
+			<canvas id="bookingChart"></canvas>
+		</div>
+	</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+const ctx = document.getElementById("bookingChart");
+
+new Chart(ctx, {
+	type: "bar",
+	data: {
+		labels: ["Phòng VIP", "Family", "Standard"],
+		datasets: [{
+			label: "Số lượt đặt",
+			data: [12, 8, 15],
+		}]
+	}
+});
+</script>
+
+{% endblock %}
