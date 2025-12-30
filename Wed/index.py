@@ -11,34 +11,48 @@ from Wed.admin.views import MonAnAdmin, DashboardView, PhongHatAdmin, KhachHangA
 from flask_admin import Admin
 from Wed._init_ import app, login, db
 from Wed.cap_nhat_phong import cap_nhat_trang_thai
+import hashlib
+from datetime import datetime, timedelta
+
+from flask import render_template, request, redirect, url_for, jsonify
+from flask_login import login_user, current_user, logout_user, login_required
+
+import dao
+from Models import PhongHat, KhachHang, NhanVien, DatPhong, TrangThaiPhong, TheThanhVien, \
+	TrangThaiDatPhong, \
+	MonAn, MonAnPhong, HoaDon, LichSuDungThe
+from Wed import Time
+from Wed.cap_nhat_phong import cap_nhat_trang_thai
+from _init_ import app, login, db
 
 
 @app.route("/", methods=["GET", "POST"])
 def index():
-	cate = dao.load_Loaiphong()
-	phongs = None
-	sl_nguoi = None
-	start_time = None
-	date = None
-	hours = None
-	err_msg = None
-	if request.method == "POST":
-		sl_nguoi = request.form.get("sl_nguoi")
-		start_time = request.form.get("start_time")
-		date = request.form.get("date")
-		hours = request.form.get("hours")
-		hours = int(request.form.get("hours", "1"))
-		start_dt = datetime.strptime(f"{date} {start_time}", "%Y-%m-%d %H:%M")
-		# if start_dt< datetime.now():
-		# return render_template("dashboard.html",err_msg="Vui lòng chọn đúng thời gian!")
-		end_dt = start_dt + timedelta(hours=hours)
-		phongs = dao.search_phongTrong(start_dt, end_dt, sl_nguoi)
-		if not phongs:
-			err_msg = "Không tìm thấy phòng trống!!"
-		cate = None
-	return render_template("index.html", cate=cate, phongs=phongs, sl_nguoi=sl_nguoi,
-						   start_time=start_time, date=date,
-						   hours=hours, err_msg=err_msg)
+    if isinstance(current_user, NhanVien):
+        return redirect(url_for('nhanvien'))
+    cate = dao.load_Loaiphong()
+    phongs = None
+    sl_nguoi = None
+    start_time = None
+    date = None
+    hours = None
+    err_msg = None
+    if request.method == "POST":
+        sl_nguoi = request.form.get("sl_nguoi")
+        start_time = request.form.get("start_time")
+        date = request.form.get("date")
+        hours = request.form.get("hours")
+        hours = int(request.form.get("hours", "1"))
+        start_dt = datetime.strptime(f"{date} {start_time}", "%Y-%m-%d %H:%M")
+        #if start_dt< datetime.now():
+           #return render_template("index.html",err_msg="Vui lòng chọn đúng thời gian!")
+        end_dt = start_dt + timedelta(hours=hours)
+        phongs = dao.search_phongTrong(start_dt, end_dt, sl_nguoi)
+        if not phongs:
+            err_msg = "Không tìm thấy phòng trống!!"
+        cate = None
+    return render_template("index.html", cate=cate, phongs=phongs, sl_nguoi=sl_nguoi, start_time=start_time, date=date,
+                           hours=hours, err_msg=err_msg)
 
 
 @app.route("/datlich", methods=["GET", "POST"])
@@ -176,40 +190,18 @@ def step02():
 
 @app.route("/api/datphong", methods=["GET", "POST"])
 def api_datphong():
-	data = request.json
-
-	# Lấy dữ liệu từ client gửi lên
-	ma_phong = data.get("id")
-	time_slot = data.get("time_slot")
-	date_str = data.get("date")
-
-	# Ép kiểu hours về số nguyên (mặc định là 1 nếu lỗi)
-	try:
-		hours = int(data.get("hours"))
-	except (ValueError, TypeError):
-		hours = 1
-
-	# Xử lý thời gian bắt đầu và kết thúc
-	try:
-		start_dt = datetime.strptime(f"{date_str} {time_slot}", "%Y-%m-%d %H:%M")
-		end_dt = start_dt + timedelta(hours=hours)
-	except ValueError:
-		return jsonify({"ok": False, "message": "Lỗi định dạng thời gian"}), 400
-
-	# Tạo đối tượng DatPhong với trạng thái ĐÃ XÁC NHẬN
-	dat_phong = DatPhong(
-		ma_phong=ma_phong,
-		ma_kh=current_user.id,
-		thoi_gian_bat_dau=start_dt,
-		thoi_gian_ket_thuc=end_dt,
-		trang_thai=TrangThaiDatPhong.Xac_Nhan  # Quan trọng: Xác nhận luôn để hiện lên lịch
-	)
-
+	id = request.json.get("id")
+	time_slot = request.json.get("time_slot")
+	date = request.json.get("date")
+	hours = request.json.get("hours")
+	start_dt = datetime.strptime(f"{date} {time_slot}", "%Y-%m-%d %H:%M")
+	end_dt = start_dt + timedelta(hours=hours)
+	p = dao.get_phong_by_id(id)
+	dat_phong = DatPhong(ma_phong=id, ma_kh=current_user.id, thoi_gian_bat_dau=start_dt,
+						 thoi_gian_ket_thuc=end_dt)
 	db.session.add(dat_phong)
 	db.session.commit()
-
-	# Trả về tín hiệu thành công
-	return jsonify({"ok": True})
+	return jsonify({})
 
 
 @app.route("/api/huyphong/<int:huyphongId>/delete", methods=["POST"])
@@ -240,17 +232,32 @@ def khachhang():
 def nhanvien():
 	if not isinstance(current_user, NhanVien):
 		return redirect(url_for('index'))
+
 	cap_nhat_trang_thai()
-	phong = PhongHat.query.all()
-	mon = MonAn.query.all()
-	for p in phong:
-		p.don_dang_hoat_dong = dao.lay_don_dang_hoat_dong_cua_phong(p.id)
+	phongs = PhongHat.query.all()
+	mons = MonAn.query.all()
+
+	for p in phongs:
+		p.don_dang_hoat_dong = None
+		for dp in p.dat_phongs:
+			if dp.trang_thai == TrangThaiDatPhong.Xac_Nhan:
+				p.don_dang_hoat_dong = dp
+				break
+
+		if p.don_dang_hoat_dong:
+			# Gọi hàm tính toán chung
+			bill = tinh_toan_hoa_don(p.don_dang_hoat_dong)
+
+			# Gán dữ liệu vào object để hiển thị ra HTML
+			p.bill_info = bill
+
 	count_phong = dao.count_PhongHat()
 	count_phonghat = dao.count_PhongHatTrong()
 	count_phonghat_hoatdong = dao.count_PhongDangHoatDong()
-	return render_template("nhanvien.html", phong=phong, count_phong=count_phong,
+
+	return render_template("nhanvien.html", phong=phongs, count_phong=count_phong,
 						   count_phonghat=count_phonghat,
-						   count_phonghat_hoatdong=count_phonghat_hoatdong, mons=mon)
+						   count_phonghat_hoatdong=count_phonghat_hoatdong, mons=mons)
 
 
 @login.user_loader
@@ -259,6 +266,166 @@ def load_user(id):
 	if u:
 		return u
 	return NhanVien.query.get(int(id))
+
+
+def tinh_toan_hoa_don(don_dat_phong):
+	# A. Tính tiền phòng
+	now = datetime.now()
+	duration = now - don_dat_phong.thoi_gian_bat_dau
+	hours = duration.total_seconds() / 3600
+	tien_phong = int(hours * don_dat_phong.phonghat.gia_theo_gio * 1000)
+
+	# B. Tính tiền ăn (Dịch vụ) - Yêu cầu 2
+	tien_an = 0
+	ds_mon = []
+	for item in don_dat_phong.mon_an_phongs:
+		thanh_tien_mon = item.so_luong * item.monan.gia_niem_yet * 1000
+		tien_an += thanh_tien_mon
+		ds_mon.append({
+			"id": item.monan.id,
+			"ten": item.monan.ten_mon,
+			"sl": item.so_luong,
+			"gia": thanh_tien_mon
+		})
+
+	tong_tam_tinh = tien_phong + tien_an
+
+	# C. Tính giảm giá (Khách thân thiết) - Yêu cầu 5
+	giam_gia = 0
+	# Nếu khách đặt >= 10 lần trong tháng (bao gồm cả đơn này)
+	# Lưu ý: logic đếm cần tùy chỉnh nếu đơn hiện tại chưa tính là hoàn thành
+	so_luot = dao.dem_so_luot_dat_trong_thang(don_dat_phong.ma_kh)
+	if so_luot >= 10:
+		giam_gia = int(tong_tam_tinh * 0.05)  # Giảm 5%
+
+	tien_sau_giam = tong_tam_tinh - giam_gia
+
+	# D. Tính VAT 10% - Yêu cầu 3
+	vat = int(tien_sau_giam * 0.1)
+
+	# E. Tổng thanh toán cuối cùng
+	tong_thanh_toan = tien_sau_giam + vat
+
+	return {
+		"tien_phong": tien_phong,
+		"tien_an": tien_an,
+		"ds_mon": ds_mon,
+		"tong_tam_tinh": tong_tam_tinh,
+		"giam_gia": giam_gia,
+		"vat": vat,
+		"tong_thanh_toan": tong_thanh_toan
+	}
+
+
+@app.route("/api/them_mon", methods=["POST"])
+@login_required
+def api_them_mon():
+	try:
+		data = request.json
+		dat_phong_id = data.get("dat_phong_id")
+		mon_an_id = data.get("mon_an_id")
+		so_luong = int(data.get("so_luong", 1))
+
+		# Kiểm tra đơn
+		dp = DatPhong.query.get(dat_phong_id)
+		if not dp or dp.trang_thai != TrangThaiDatPhong.Xac_Nhan:
+			return jsonify({"ok": False, "msg": "Đơn phòng không hợp lệ"}), 400
+
+		# Kiểm tra xem món này đã được gọi trong đơn này chưa để cộng dồn
+		existing_item = MonAnPhong.query.filter_by(ma_dat_phong=dat_phong_id,
+												   ma_mon=mon_an_id).first()
+
+		if existing_item:
+			existing_item.so_luong += so_luong
+		else:
+			# Tạo mới (Lưu ý: dùng 'ma_mon' như trong Model)
+			new_item = MonAnPhong(ma_dat_phong=dat_phong_id, ma_mon=mon_an_id, so_luong=so_luong)
+			db.session.add(new_item)
+
+		db.session.commit()
+		return jsonify({"ok": True, "msg": "Thêm món thành công"})
+	except Exception as e:
+		print(e)
+		return jsonify({"ok": False, "msg": "Lỗi server"}), 500
+
+
+@app.route("/api/thanh_toan_hoan_tat", methods=["POST"])
+@login_required
+def api_thanh_toan_hoan_tat():
+	try:
+		data = request.json
+		dat_phong_id = data.get("dat_phong_id")
+
+		dp = DatPhong.query.get(dat_phong_id)
+		if not dp:
+			return jsonify({"ok": False, "msg": "Không tìm thấy đơn"}), 400
+
+		# Tính toán lại lần cuối
+		bill_data = tinh_toan_hoa_don(dp)
+
+		# 1. Chốt giờ
+		dp.thoi_gian_ket_thuc = datetime.now()
+
+		# 2. Tạo Hóa Đơn (Lưu đầy đủ để làm Báo cáo - Yêu cầu 4)
+		hoa_don = HoaDon(
+			ma_dat_phong=dp.id,
+			ma_nv=current_user.id,
+			thoi_gian_lap=datetime.now(),
+			tong_tien=bill_data["tong_tam_tinh"],  # Tiền trước thuế/giảm giá
+			giam_gia=bill_data["giam_gia"],  # Tiền giảm
+			vat=bill_data["vat"],  # Tiền thuế
+			tong_thanh_toan=bill_data["tong_thanh_toan"]  # Tiền khách trả
+		)
+		db.session.add(hoa_don)
+		db.session.flush()  # Để lấy hoa_don.id ngay lập tức
+
+		# 3. Lưu lịch sử thẻ (Nếu có giảm giá) - Yêu cầu 5
+		if bill_data["giam_gia"] > 0:
+			# Kiểm tra xem khách có thẻ chưa, nếu chưa thì tạo (tùy logic)
+			the = dp.khachhang.the_thanh_vien
+			if the:
+				ls = LichSuDungThe(
+					ma_the=the.id,
+					hoa_don_id=hoa_don.id,
+					ngay_su_dung=datetime.now(),
+					so_tien_giam=bill_data["giam_gia"]
+				)
+				db.session.add(ls)
+
+		# 4. Cập nhật trạng thái
+		dp.trang_thai = TrangThaiDatPhong.Hoan_Thanh
+		dp.phonghat.trang_thai = TrangThaiPhong.Trong
+
+		db.session.commit()
+		return jsonify({"ok": True})
+
+	except Exception as e:
+		print(f"Lỗi thanh toán: {e}")
+		db.session.rollback()
+		return jsonify({"ok": False, "msg": str(e)}), 500
+
+
+@app.route("/api/xoa_mon", methods=["POST"])
+@login_required
+def api_xoa_mon():
+	try:
+		data = request.json
+		dat_phong_id = data.get("dat_phong_id")
+		mon_an_id = data.get("mon_an_id")
+
+		# Tìm món ăn trong bảng MonAnPhong để xóa
+		item = MonAnPhong.query.filter_by(ma_dat_phong=dat_phong_id, ma_mon=mon_an_id).first()
+
+		if item:
+			db.session.delete(item)
+			db.session.commit()
+			return jsonify({"ok": True, "msg": "Đã xóa món"})
+		else:
+			return jsonify({"ok": False, "msg": "Không tìm thấy món trong đơn"}), 404
+
+	except Exception as e:
+		print(e)
+		return jsonify({"ok": False, "msg": "Lỗi server"}), 500
 
 
 admin = Admin(app=app, index_view=DashboardView(name="Dashboard"))

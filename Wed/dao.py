@@ -1,3 +1,4 @@
+import hashlib
 import json
 import os
 from datetime import datetime, timedelta
@@ -7,6 +8,13 @@ from sqlalchemy import or_
 from .Models import PhongHat, User, KhachHang, DatPhong, LoaiPhong, HoaDon
 from .Models import TrangThaiDatPhong, NhanVien, TrangThaiPhong
 from Wed._init_ import db
+
+from datetime import datetime, timedelta
+from sqlalchemy import or_, extract
+
+from Models import PhongHat, User, KhachHang, DatPhong, LoaiPhong
+from Models import TrangThaiDatPhong, NhanVien, TrangThaiPhong
+from _init_ import app, db
 
 
 def load_Loaiphong():
@@ -143,3 +151,15 @@ def count_DatPhong_XacNhan():
 
 def tong_doanh_thu():
 	return sum(h.tong_thanh_toan for h in HoaDon.query.all())
+
+
+def dem_so_luot_dat_trong_thang(ma_kh):
+	today = datetime.now()
+	# Đếm số đơn đã hoàn thành hoặc đã xác nhận trong tháng, năm hiện tại
+	count = DatPhong.query.filter(
+		DatPhong.ma_kh == ma_kh,
+		extract('month', DatPhong.thoi_gian_bat_dau) == today.month,
+		extract('year', DatPhong.thoi_gian_bat_dau) == today.year,
+		DatPhong.trang_thai != TrangThaiDatPhong.Da_Huy  # Chỉ tính đơn thành công
+	).count()
+	return count
