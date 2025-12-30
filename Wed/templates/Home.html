@@ -91,14 +91,14 @@
                             <p class="mb-1">
                                 <span class="text-muted">Bắt đầu:</span>
                                 <span class="fw-semibold">
-              {{ don.thoi_gian_bat_dau.strftime("%H:%M") if don.thoi_gian_bat_dau else "" }}
+              {{ don.thoi_gian_bat_dau.strftime("%H:%M %d/%m/%Y") if don.thoi_gian_bat_dau else "" }}
             </span>
                             </p>
 
                             <p class="mb-2">
                                 <span class="text-muted">Kết thúc:</span>
                                 <span class="fw-semibold">
-              {{ don.thoi_gian_ket_thuc.strftime("%H:%M") if don.thoi_gian_ket_thuc else "" }}
+              {{ don.thoi_gian_ket_thuc.strftime("%H:%M %d/%m/%Y") if don.thoi_gian_ket_thuc else "" }}
             </span>
                             </p>
 

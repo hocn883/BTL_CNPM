@@ -72,19 +72,9 @@ def check_phongTrong(now,loaiphong):
     )
 def get_phong_by_id(id):
     return PhongHat.query.get(id)
-def kiemtraTrung(user):
-        if KhachHang.query.filter_by(ten=user.ten).first():
-            return "Tên"
-        if KhachHang.query.filter_by(username=user.username).first():
-            return "Tên đăng nhập"
-        if KhachHang.query.filter_by(email=user.email).first():
-            return "Email"
-        if KhachHang.query.filter_by(sdt=user.sdt).first():
-            return "Số điện thoại"
-        return None
+
 def lay_don_dang_hoat_dong_cua_phong(phong_id):
     now = datetime.now()
-
     return (
         DatPhong.query
         .filter(

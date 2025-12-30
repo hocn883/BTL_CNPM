@@ -1,22 +1,16 @@
 document.addEventListener("click", function (e) {
-  // === ADD ===
   const btnAdd = e.target.closest(".js-add");
   if (btnAdd) {
     const card = btnAdd.closest(".card-body");
-
     const foodSelect = card.querySelector(".js-food");
     const qtyInput = card.querySelector(".js-qty");
     const list = card.querySelector(".js-food-list");
-
     const foodId = foodSelect.value;
     if (!foodId) return;
-
     const qtyAdd = parseInt(qtyInput.value, 10) || 1;
     const opt = foodSelect.options[foodSelect.selectedIndex];
-    const foodName = opt.dataset.name || opt.textContent.trim(); // fallback
-
+    const foodName = opt.dataset.name || opt.textContent.trim();
     let li = list.querySelector(`li[data-id="${foodId}"]`);
-
     if (!li) {
       li = document.createElement("li");
       li.dataset.id = foodId;

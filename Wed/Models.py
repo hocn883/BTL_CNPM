@@ -39,9 +39,11 @@ class KhachHang(User):
 
 
 class NhanVien(User):
+
     ten_nv = Column(String(100), nullable=False)
     userrole = Column(db.Enum(Role), default=Role.USER, nullable=False)
     hoa_dons = relationship("HoaDon", backref="nhanvien")
+
 
 
 class TrangThaiPhong(Enum):
@@ -122,5 +124,4 @@ class LichSuDungThe(BaseModel):
 
 if __name__ == "__main__":
     with app.app_context():
-
         db.session.commit()

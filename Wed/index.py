@@ -12,6 +12,8 @@ import hashlib
 
 @app.route("/", methods=["GET", "POST"])
 def index():
+    if isinstance(current_user, NhanVien):
+        return redirect(url_for('nhanvien'))
     cate = dao.load_Loaiphong()
     phongs = None
     sl_nguoi = None
@@ -26,8 +28,8 @@ def index():
         hours = request.form.get("hours")
         hours = int(request.form.get("hours", "1"))
         start_dt = datetime.strptime(f"{date} {start_time}", "%Y-%m-%d %H:%M")
-        # if start_dt< datetime.now():
-        # return render_template("index.html",err_msg="Vui lòng chọn đúng thời gian!")
+        #if start_dt< datetime.now():
+           #return render_template("index.html",err_msg="Vui lòng chọn đúng thời gian!")
         end_dt = start_dt + timedelta(hours=hours)
         phongs = dao.search_phongTrong(start_dt, end_dt, sl_nguoi)
         if not phongs:
@@ -37,16 +39,6 @@ def index():
                            hours=hours, err_msg=err_msg)
 
 
-@app.route("/datlich", methods=["GET", "POST"])
-def datlich():
-    id = request.args.get("phong_id")
-    phong = dao.get_phong_by_id(id)
-    hours = request.args.get("hours", type=float)
-    date = request.args.get("date")
-    time_slot = request.args.get("start_time")
-    if request.method == "POST":
-        return redirect(url_for("step03", id=id, phong=phong, hours=hours, date=date, time_slot=time_slot))
-    return render_template("step2.html", p=phong, hours=hours, date=date, time_slot=time_slot)
 
 
 @app.route("/Login", methods=["GET", "POST"])
@@ -57,8 +49,9 @@ def Login():
         password = request.form.get("password")
         user1 = dao.check_login(username, hashlib.sha256(password.encode("utf-8")).hexdigest())
         if user1:
+            logout_user()
             login_user(user1)
-            print(current_user.__class__.__name__)
+
             return redirect(url_for("index"))
         else:
             err_msg = "Sai tài khoản hoặc mật khẩu!"
@@ -118,7 +111,7 @@ def Home():
     ds2 = DatPhong.query.filter_by(ma_kh=current_user.id, trang_thai=TrangThaiDatPhong.Da_Huy).all()
     return render_template("Home.html", ds=ds, ds2=ds2)
 
-
+# Đặt phòng ngay
 @app.route("/datphong/<string:loaiphong>", methods=["GET", "POST"])
 def datphong(loaiphong):
     err_msg = None
@@ -152,6 +145,17 @@ def datphong(loaiphong):
             return redirect(url_for("step02", id=id, hours=hours, date=date, time_slot=time_slot))
     return render_template("phonghat.html", p=phong, err_msg=err_msg, today=today, hours=hour)
 
+# Đặt phòng theo lịch
+@app.route("/datlich", methods=["GET", "POST"])
+def datlich():
+    id = request.args.get("phong_id")
+    phong = dao.get_phong_by_id(id)
+    hours = request.args.get("hours", type=float)
+    date = request.args.get("date")
+    time_slot = request.args.get("start_time")
+    if request.method == "POST":
+        return redirect(url_for("step03", id=id, phong=phong, hours=hours, date=date, time_slot=time_slot))
+    return render_template("step2.html", p=phong, hours=hours, date=date, time_slot=time_slot)
 
 @app.route("/step02", methods=["GET", "POST"])
 def step02():
@@ -163,8 +167,7 @@ def step02():
     if request.method == "POST":
         return redirect(url_for("step03", id=id, phong=phong, hours=hours, date=date, time_slot=time_slot))
     return render_template("step2.html", p=phong, hours=hours, date=date, time_slot=time_slot)
-
-
+#api đặt phòng theo lịch sau bc1
 @app.route("/api/datphong", methods=["GET", "POST"])
 def api_datphong():
     id = request.json.get("id")
@@ -188,7 +191,7 @@ def api_delete_datphong(huyphongId):
     db.session.commit()
     return jsonify(ok=True), 200
 
-
+# Đặt phòng xong ( cả 2 cách đặt phòng)
 @app.route("/step3", methods=["GET", "POST"])
 def step03():
     id = request.args.get("id")
@@ -208,6 +211,7 @@ def khachhang():
 def nhanvien():
     if not isinstance(current_user, NhanVien):
         return redirect(url_for('index'))
+    # Cập nhật trạng thái của phòng
     cap_nhat_trang_thai()
     phong = PhongHat.query.all()
     mon = MonAn.query.all()
@@ -222,11 +226,7 @@ def nhanvien():
 
 @login.user_loader
 def load_user(id):
-    u = KhachHang.query.get(int(id))
-    if u:
-        return u
-    return NhanVien.query.get(int(id))
-
+    return KhachHang.query.get(id) or NhanVien.query.get(id)
 
 if (__name__ == "__main__"):
     app.run(debug=True)
