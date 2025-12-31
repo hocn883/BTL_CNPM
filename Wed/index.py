@@ -355,7 +355,8 @@ def nhanvien():
 	for p in phongs:
 		p.don_dang_hoat_dong = None
 		for dp in p.dat_phongs:
-			if dp.trang_thai == TrangThaiDatPhong.Xac_Nhan:
+			if dp.trang_thai == TrangThaiDatPhong.Xac_Nhan or dp.trang_thai == \
+					TrangThaiDatPhong.Dang_Hoat_Dong:
 				p.don_dang_hoat_dong = dp
 				break
 
