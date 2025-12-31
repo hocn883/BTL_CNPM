@@ -110,17 +110,17 @@ def index():
 						   hours=hours, err_msg=err_msg)
 
 
-@app.route("/datlich", methods=["GET", "POST"])
-def datlich():
-	id = request.args.get("phong_id")
-	phong = dao.get_phong_by_id(id)
-	hours = request.args.get("hours", type=float)
-	date = request.args.get("date")
-	time_slot = request.args.get("start_time")
-	if request.method == "POST":
-		return redirect(
-			url_for("step03", id=id, phong=phong, hours=hours, date=date, time_slot=time_slot))
-	return render_template("step2.html", p=phong, hours=hours, date=date, time_slot=time_slot)
+# @app.route("/datlich", methods=["GET", "POST"])
+# def datlich():
+# 	id = request.args.get("phong_id")
+# 	phong = dao.get_phong_by_id(id)
+# 	hours = request.args.get("hours", type=float)
+# 	date = request.args.get("date")
+# 	time_slot = request.args.get("start_time")
+# 	if request.method == "POST":
+# 		return redirect(
+# 			url_for("step03", id=id, phong=phong, hours=hours, date=date, time_slot=time_slot))
+# 	return render_template("step2.html", p=phong, hours=hours, date=date, time_slot=time_slot)
 
 
 @app.route("/Login", methods=["GET", "POST"])
@@ -190,22 +190,22 @@ def logout():
 
 @app.route("/Home")
 def Home():
-    ds = DatPhong.query.filter(
-        DatPhong.ma_kh == current_user.id,
-        or_(
-            DatPhong.trang_thai == TrangThaiDatPhong.Xac_Nhan,
-            DatPhong.trang_thai == TrangThaiDatPhong.Dang_Hoat_Dong
-        )
-    ).all()
+	ds = DatPhong.query.filter(
+		DatPhong.ma_kh == current_user.id,
+		or_(
+			DatPhong.trang_thai == TrangThaiDatPhong.Xac_Nhan,
+			DatPhong.trang_thai == TrangThaiDatPhong.Dang_Hoat_Dong
+		)
+	).all()
 
-    ds2 = DatPhong.query.filter_by(ma_kh=current_user.id, trang_thai=TrangThaiDatPhong.Da_Huy).all()
-    dao.kiemtra_DP()
+	ds2 = DatPhong.query.filter_by(ma_kh=current_user.id, trang_thai=TrangThaiDatPhong.Da_Huy).all()
+	dao.kiemtra_DP()
 
-    return render_template("Home.html", ds=ds, ds2=ds2)
-#dat lich tim kiem trang buoc 2
+	return render_template("Home.html", ds=ds, ds2=ds2)
+
+
 @app.route("/datlich", methods=["GET", "POST"])
 def datlich():
-
 	id = request.args.get("phong_id")
 	phong = dao.get_phong_by_id(id)
 	hours = request.args.get("hours", type=float)
@@ -251,7 +251,8 @@ def datphong(loaiphong):
 			return redirect(url_for("step02", id=id, hours=hours, date=date, time_slot=time_slot))
 	return render_template("phonghat.html", p=phong, err_msg=err_msg, today=today, hours=hour)
 
-#buoc thu 2
+
+# buoc thu 2
 @app.route("/step02", methods=["GET", "POST"])
 def step02():
 	id = request.args.get("id")
@@ -263,7 +264,6 @@ def step02():
 	# 	return redirect(
 	# 		url_for("step03", id=id, phong=phong, hours=hours, date=date, time_slot=time_slot))
 	return render_template("step2.html", p=phong, hours=hours, date=date, time_slot=time_slot)
-
 
 
 @app.route("/api/datphong", methods=["GET", "POST"])
@@ -321,11 +321,11 @@ def api_datphong():
 @app.route("/api/huyphong/<int:huyphongId>", methods=["POST"])
 @login_required
 def api_delete_datphong(huyphongId):
-    flag=None
-    dp = DatPhong.query.get(huyphongId)
-    dp.trang_thai = TrangThaiDatPhong.Da_Huy
-    db.session.commit()
-    return jsonify(ok=True)
+	flag = None
+	dp = DatPhong.query.get(huyphongId)
+	dp.trang_thai = TrangThaiDatPhong.Da_Huy
+	db.session.commit()
+	return jsonify(ok=True)
 
 
 @app.route("/step3", methods=["GET", "POST"])
@@ -360,9 +360,7 @@ def nhanvien():
 				break
 
 		if p.don_dang_hoat_dong:
-
 			bill = tinh_toan_hoa_don(p.don_dang_hoat_dong)
-
 
 			p.bill_info = bill
 
