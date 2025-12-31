@@ -1,7 +1,5 @@
-// Định dạng tiền tệ VNĐ
-const fmt = new Intl.NumberFormat('vi-VN');
 
-// API Thêm Món
+const fmt = new Intl.NumberFormat('vi-VN');
 function themMon(datPhongId, phongId) {
     const monId = document.getElementById(`food_select_${phongId}`).value;
     const soLuong = document.getElementById(`food_qty_${phongId}`).value;
@@ -18,15 +16,13 @@ function themMon(datPhongId, phongId) {
     .then(res => res.json())
     .then(data => {
         if (data.ok) {
-            location.reload(); // Thêm món xong reload để hiện dòng mới
+            location.reload();
         } else {
             alert("Lỗi: " + data.msg);
         }
     })
     .catch(err => console.error(err));
 }
-
-// API Xóa Món (Không Reload trang)
 function xoaMon(datPhongId, monId, phongId) {
     if (!confirm("Bạn có chắc muốn xóa món này khỏi đơn?")) return;
 
@@ -41,21 +37,21 @@ function xoaMon(datPhongId, monId, phongId) {
     .then(res => res.json())
     .then(data => {
         if (data.ok) {
-            // 1. Xóa dòng HTML tương ứng
+
             const row = document.getElementById(`item_mon_${phongId}_${monId}`);
             if (row) row.remove();
 
-            // 2. Cập nhật các con số tiền từ dữ liệu server trả về
+
             if (data.new_bill) {
                 const bill = data.new_bill;
-                // Cập nhật text của các thẻ span
+
                 document.getElementById(`tien_phong_${phongId}`).innerText = fmt.format(bill.tien_phong) + "đ";
                 document.getElementById(`tien_an_${phongId}`).innerText = fmt.format(bill.tien_an) + "đ";
                 document.getElementById(`tong_tam_tinh_${phongId}`).innerText = fmt.format(bill.tong_tam_tinh) + "đ";
                 document.getElementById(`vat_${phongId}`).innerText = "+" + fmt.format(bill.vat) + "đ";
                 document.getElementById(`tong_thu_${phongId}`).innerText = fmt.format(bill.tong_thanh_toan) + "đ";
 
-                // Cập nhật giảm giá nếu có
+
                 const rowGiamGia = document.getElementById(`row_giam_gia_${phongId}`);
                 if (bill.giam_gia > 0) {
                     rowGiamGia.style.display = 'flex';
@@ -71,7 +67,6 @@ function xoaMon(datPhongId, monId, phongId) {
     .catch(err => console.error("Lỗi kết nối:", err));
 }
 
-// API Thanh Toán
 function thanhToan(datPhongId, tongTien) {
     if (!confirm(`Xác nhận thanh toán?\nKhách cần trả: ${fmt.format(tongTien)}đ`)) return;
 
@@ -84,7 +79,7 @@ function thanhToan(datPhongId, tongTien) {
     .then(data => {
         if (data.ok) {
             alert("Thanh toán thành công!");
-            location.reload(); // Thanh toán xong bắt buộc reload để reset phòng về trống
+            location.reload();
         } else {
             alert("Lỗi: " + (data.msg || "Không thể thanh toán"));
         }

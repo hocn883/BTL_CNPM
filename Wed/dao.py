@@ -69,6 +69,22 @@ def search_phongTrong(start_dt, end_dt, suc_chua):
 	)
 
 
+def kiemtra_DP():
+        now = datetime.now()
+
+        ds_don = DatPhong.query.filter(
+            DatPhong.trang_thai == TrangThaiDatPhong.Xac_Nhan
+        ).all()
+
+        for dp in ds_don:
+            if dp.thoi_gian_bat_dau <= now <= dp.thoi_gian_ket_thuc:
+                dp.trang_thai = TrangThaiDatPhong.Dang_Hoat_Dong
+            elif timedelta(0) <= (dp.thoi_gian_bat_dau - now) <= timedelta(minutes=30):
+                dp.trang_thai = TrangThaiDatPhong.Dang_Hoat_Dong
+
+        db.session.commit()
+
+
 def check_phongTrong(now, loaiphong):
 	m = 30
 	bat_dau = now - timedelta(minutes=m)
@@ -94,18 +110,6 @@ def check_phongTrong(now, loaiphong):
 
 def get_phong_by_id(id):
 	return PhongHat.query.get(id)
-
-
-def kiemtraTrung(user):
-	if KhachHang.query.filter_by(ten=user.ten).first():
-		return "Tên"
-	if KhachHang.query.filter_by(username=user.username).first():
-		return "Tên đăng nhập"
-	if KhachHang.query.filter_by(email=user.email).first():
-		return "Email"
-	if KhachHang.query.filter_by(sdt=user.sdt).first():
-		return "Số điện thoại"
-	return None
 
 
 def lay_don_dang_hoat_dong_cua_phong(phong_id):
