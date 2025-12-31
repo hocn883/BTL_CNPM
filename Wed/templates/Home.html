@@ -102,9 +102,13 @@
                             <hr class="my-3">
 
                             <div class="mt-auto d-flex justify-content-end gap-3">
-                                {%if don.trang_thai=="Xac_Nhan"%}
+                                {%if don.trang_thai.name=="Xac_Nhan"%}
                                 <button class="btn btn-outline-danger rounded-pill px-2" onclick="huyPhong({{ don.id }})">
                                     Hủy phòng
+                                </button>
+                                {%elif don.trang_thai.name=="Hoan_Thanh"%}
+                                 <button class="btn btn-outline rounded-pill px-2" >
+                                    Đã Hoàn Thành
                                 </button>
                                 {%else%}
                                  <button class="btn btn-outline-danger rounded-pill px-2" >

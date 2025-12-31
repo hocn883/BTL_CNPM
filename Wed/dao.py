@@ -50,23 +50,34 @@ def add_KH(ten, sdt, email, username, password):
 	return u
 
 
+from sqlalchemy import or_
+
 def search_phongTrong(start_dt, end_dt, suc_chua):
-	suc_chua = int(suc_chua)
-	k = (
-		DatPhong.query
-		.filter(
-			DatPhong.thoi_gian_bat_dau < end_dt,
-			DatPhong.thoi_gian_ket_thuc > start_dt
-		).filter(DatPhong.trang_thai == TrangThaiDatPhong.Xac_Nhan or DatPhong.trang_thai==TrangThaiDatPhong.Dang_Hoat_Dong)
-		.with_entities(DatPhong.ma_phong)
-		.subquery()
-	)
-	return (
-		PhongHat.query
-		.filter(~PhongHat.id.in_(k))
-		.filter(PhongHat.suc_chua >= suc_chua)
-		.all()
-	)
+    suc_chua = int(suc_chua)
+
+    k = (
+        DatPhong.query
+        .filter(
+            DatPhong.thoi_gian_bat_dau < end_dt,
+            DatPhong.thoi_gian_ket_thuc > start_dt
+        )
+        .filter(
+            DatPhong.trang_thai.in_([
+                TrangThaiDatPhong.Xac_Nhan,
+                TrangThaiDatPhong.Dang_Hoat_Dong
+            ])
+        )
+        .with_entities(DatPhong.ma_phong)
+        .subquery()
+    )
+
+    return (
+        PhongHat.query
+        .filter(~PhongHat.id.in_(k))
+        .filter(PhongHat.suc_chua >= suc_chua)
+        .all()
+    )
+
 
 
 def kiemtra_DP():
@@ -85,27 +96,36 @@ def kiemtra_DP():
         db.session.commit()
 
 
-def check_phongTrong(now, loaiphong):
-	m = 30
-	bat_dau = now - timedelta(minutes=m)
-	ket_thuc = now + timedelta(minutes=m)
-	print(bat_dau, ket_thuc)
+from datetime import timedelta
 
-	k = (
-		DatPhong.query
-		.filter(
-			DatPhong.thoi_gian_bat_dau < ket_thuc,
-			DatPhong.thoi_gian_ket_thuc > bat_dau
-		).filter(DatPhong.trang_thai == TrangThaiDatPhong.Xac_Nhan or DatPhong.trang_thai==TrangThaiDatPhong.Dang_Hoat_Dong)
-		.with_entities(DatPhong.ma_phong)
-		.subquery()
-	)
-	return (
-		PhongHat.query
-		.filter(~PhongHat.id.in_(k))
-		.filter(PhongHat.loai_phong == LoaiPhong[str(loaiphong)])
-		.first()
-	)
+def check_phongTrong(now, loaiphong):
+    m = 30
+    bat_dau = now - timedelta(minutes=m)
+    ket_thuc = now + timedelta(minutes=m)
+
+    k = (
+        DatPhong.query
+        .filter(
+            DatPhong.thoi_gian_bat_dau < ket_thuc,
+            DatPhong.thoi_gian_ket_thuc > bat_dau
+        )
+        .filter(
+            DatPhong.trang_thai.in_([
+                TrangThaiDatPhong.Xac_Nhan,
+                TrangThaiDatPhong.Dang_Hoat_Dong
+            ])
+        )
+        .with_entities(DatPhong.ma_phong)
+        .subquery()
+    )
+
+    return (
+        PhongHat.query
+        .filter(~PhongHat.id.in_(k))
+        .filter(PhongHat.loai_phong == LoaiPhong[str(loaiphong)])
+        .first()
+    )
+
 
 
 def get_phong_by_id(id):
@@ -120,6 +140,7 @@ def lay_don_dang_hoat_dong_cua_phong(phong_id):
 		.filter(
 			DatPhong.ma_phong == phong_id,
 			DatPhong.trang_thai == TrangThaiDatPhong.Xac_Nhan,
+            DatPhong.trang_thai==TrangThaiDatPhong.Dang_Hoat_Dong,
 			DatPhong.thoi_gian_bat_dau <= now,
 			or_(
 				DatPhong.thoi_gian_ket_thuc == None,
@@ -154,7 +175,6 @@ def tong_doanh_thu():
 
 def dem_so_luot_dat_trong_thang(ma_kh):
 	today = datetime.now()
-	# Đếm số đơn đã hoàn thành hoặc đã xác nhận trong tháng, năm hiện tại
 	count = DatPhong.query.filter(
 		DatPhong.ma_kh == ma_kh,
 		extract('month', DatPhong.thoi_gian_bat_dau) == today.month,
@@ -180,7 +200,6 @@ def thong_ke_doanh_thu_phong_hom_nay():
 
 
 def thong_ke_doanh_thu_7_ngay():
-	# Lấy 7 ngày trước đến nay
 	today = datetime.now().date()
 	start_date = today - timedelta(days=6)
 
@@ -199,7 +218,6 @@ def thong_ke_doanh_thu_7_ngay():
 
 def tong_doanh_thu_tuan():
 	today = datetime.now()
-	# Tuần tính từ thứ 2 đầu tuần
 	start_week = today - timedelta(days=today.weekday())
 
 	result = db.session.query(func.sum(HoaDon.tong_thanh_toan)) \

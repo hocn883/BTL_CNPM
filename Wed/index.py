@@ -24,14 +24,14 @@ YOUR_DOMAIN = "http://127.0.0.1:5000"
 def create_stripe_session():
 	data = request.json
 	hoa_don_id = data.get('hoa_don_id')
-	amount = int(data.get('amount'))  # Số tiền VNĐ (Stripe tính VND là số nguyên, không có hào/xu)
+	amount = int(data.get('amount'))
 
 	try:
 		checkout_session = stripe.checkout.Session.create(
-			payment_method_types=['card'],  # Cho phép thanh toán thẻ Visa/Master
+			payment_method_types=['card'],
 			line_items=[{
 				'price_data': {
-					'currency': 'vnd',  # Tiền tệ VNĐ
+					'currency': 'vnd',
 					'product_data': {
 						'name': f'Thanh toán hóa đơn #{hoa_don_id}',
 					},
@@ -40,7 +40,6 @@ def create_stripe_session():
 				'quantity': 1,
 			}],
 			mode='payment',
-			# Sau khi xong, Stripe sẽ chuyển hướng về link này kèm session_id
 			success_url=YOUR_DOMAIN + f'/payment-success-stripe?session_id={{CHECKOUT_SESSION_ID}}&order_id={hoa_don_id}',
 			cancel_url=YOUR_DOMAIN + '/payment-cancel',
 		)
@@ -49,17 +48,14 @@ def create_stripe_session():
 		return jsonify({'error': str(e)}), 403
 
 
-# 2. Route Xử lý khi thanh toán THÀNH CÔNG
 @app.route('/payment-success-stripe')
 def payment_success_stripe():
 	session_id = request.args.get('session_id')
 	order_id = request.args.get('order_id')
 
-	# Kiểm tra lại với Stripe xem tiền đã thực sự vào chưa (Bảo mật)
 	try:
 		session = stripe.checkout.Session.retrieve(session_id)
 		if session.payment_status == 'paid':
-			# === CẬP NHẬT DB ===
 			hd = HoaDon.query.get(order_id)
 			if hd:
 				hd.da_thanh_toan = True
@@ -73,8 +69,6 @@ def payment_success_stripe():
 
 	return "Lỗi xác thực thanh toán", 400
 
-
-# 3. Route Xử lý khi khách HỦY (Bấm quay lại)
 @app.route('/payment-cancel')
 def payment_cancel():
 	return render_template('payment_fail.html', msg="Bạn đã hủy thanh toán.")
@@ -108,19 +102,6 @@ def index():
 	return render_template("index.html", cate=cate, phongs=phongs, sl_nguoi=sl_nguoi,
 						   start_time=start_time, date=date,
 						   hours=hours, err_msg=err_msg)
-
-
-# @app.route("/datlich", methods=["GET", "POST"])
-# def datlich():
-# 	id = request.args.get("phong_id")
-# 	phong = dao.get_phong_by_id(id)
-# 	hours = request.args.get("hours", type=float)
-# 	date = request.args.get("date")
-# 	time_slot = request.args.get("start_time")
-# 	if request.method == "POST":
-# 		return redirect(
-# 			url_for("step03", id=id, phong=phong, hours=hours, date=date, time_slot=time_slot))
-# 	return render_template("step2.html", p=phong, hours=hours, date=date, time_slot=time_slot)
 
 
 @app.route("/Login", methods=["GET", "POST"])
@@ -194,7 +175,8 @@ def Home():
 		DatPhong.ma_kh == current_user.id,
 		or_(
 			DatPhong.trang_thai == TrangThaiDatPhong.Xac_Nhan,
-			DatPhong.trang_thai == TrangThaiDatPhong.Dang_Hoat_Dong
+			DatPhong.trang_thai == TrangThaiDatPhong.Dang_Hoat_Dong,
+            DatPhong.trang_thai== TrangThaiDatPhong.Hoan_Thanh
 		)
 	).all()
 
@@ -268,52 +250,48 @@ def step02():
 
 @app.route("/api/datphong", methods=["GET", "POST"])
 def api_datphong():
-	# 1. Lấy dữ liệu từ Client
 	data = request.json
-	id_phong = data.get("phong_id")  # Sửa lại key cho khớp với JS (js gửi phong_id hay id?)
+	id_phong = data.get("phong_id")
 	time_slot = data.get("time_slot")
 	date = data.get("date")
 	hours = float(data.get("hours"))
 	payment_method = data.get("payment_method",
-							  "cash")  # Lấy phương thức thanh toán (mặc định cash)
+							  "cash")
 
-	# 2. Xử lý thời gian
 	start_dt = datetime.strptime(f"{date} {time_slot}", "%Y-%m-%d %H:%M")
 	end_dt = start_dt + timedelta(hours=hours)
 
-	# 3. Tạo Đặt phòng
 	p = dao.get_phong_by_id(id_phong)
 	dat_phong = DatPhong(
 		ma_phong=id_phong,
 		ma_kh=current_user.id,
 		thoi_gian_bat_dau=start_dt,
 		thoi_gian_ket_thuc=end_dt,
-		trang_thai=TrangThaiDatPhong.Xac_Nhan  # Mặc định là đã xác nhận
+		trang_thai=TrangThaiDatPhong.Xac_Nhan
 	)
 
 	db.session.add(dat_phong)
-	db.session.flush()  # Quan trọng: Dùng flush() để sinh ID cho dat_phong ngay lập tức mà chưa cần commit
+	db.session.flush()
 
-	# 4. Tính tiền và Tạo Hóa đơn (Đây là bước bạn còn thiếu)
 	tong_tien = int(hours * p.gia_theo_gio * 1000)
+
 
 	hoa_don = HoaDon(
 		ma_dat_phong=dat_phong.id,
 		tong_tien=tong_tien,
 		tong_thanh_toan=tong_tien,
-		ma_nv=None,  # <--- SỬA THÀNH ma_nv (Vì đặt online chưa có nhân viên)
+		ma_nv=None,
 		cong_thanh_toan=payment_method,
 		da_thanh_toan=False
 	)
 
 	db.session.add(hoa_don)
-	db.session.commit()  # Lưu tất cả vào DB
+	db.session.commit()
 
-	# 5. Trả về kết quả
 	return jsonify({
 		"ok": True,
 		"msg": "Đặt phòng thành công",
-		"hoa_don_id": hoa_don.id,  # Bây giờ hoa_don đã tồn tại và có ID
+		"hoa_don_id": hoa_don.id,
 		"tong_tien": tong_tien
 	})
 
@@ -355,8 +333,7 @@ def nhanvien():
 	for p in phongs:
 		p.don_dang_hoat_dong = None
 		for dp in p.dat_phongs:
-			if dp.trang_thai == TrangThaiDatPhong.Xac_Nhan or dp.trang_thai == \
-					TrangThaiDatPhong.Dang_Hoat_Dong:
+			if dp.trang_thai == TrangThaiDatPhong.Dang_Hoat_Dong:
 				p.don_dang_hoat_dong = dp
 				break
 
@@ -409,7 +386,7 @@ def tinh_toan_hoa_don(don_dat_phong):
 	vat = int(tien_sau_giam * 0.1)
 	tong_gia_tri_thuc_te = tien_sau_giam + vat
 
-	# --- ĐOẠN LOGIC MỚI ---
+
 	tien_da_coc = 0
 	cong_thanh_toan_truoc = None
 
@@ -418,10 +395,6 @@ def tinh_toan_hoa_don(don_dat_phong):
 		tien_da_coc = hd_online.tong_thanh_toan
 		cong_thanh_toan_truoc = hd_online.cong_thanh_toan
 
-	# Tính toán số tiền khách cần trả thêm
-	# Logic cũ: tien_can_thanh_toan = tong_gia_tri_thuc_te - tien_da_coc (Ra số âm)
-
-	# Logic mới: Nếu cọc nhiều hơn bill -> Không trả lại tiền (về 0)
 	if tien_da_coc > tong_gia_tri_thuc_te:
 		tien_can_thanh_toan = 0
 	else:
@@ -479,42 +452,37 @@ def api_thanh_toan_hoan_tat():
 		if not dp:
 			return jsonify({"ok": False, "msg": "Không tìm thấy đơn"}), 400
 
-		# 1. Tính toán lại bill lần cuối
+
 		bill_data = tinh_toan_hoa_don(dp)
 
-		# 2. Chốt giờ kết thúc (Quan trọng để tính tiền giờ chính xác lần cuối)
+
 		dp.thoi_gian_ket_thuc = datetime.now()
 
-		# 3. Xử lý Doanh Thu & Hóa Đơn
-		# Lấy các chỉ số tiền từ kết quả tính toán
-		tong_tien_thuc_te = bill_data["tong_thanh_toan"]  # Tiền khách dùng thực tế
-		tien_da_coc = bill_data.get("tien_da_coc", 0)  # Tiền khách đã trả online
 
-		# LOGIC: Doanh thu ghi nhận = Số lớn nhất (Không hoàn tiền thừa)
-		# Nếu khách dùng 140k nhưng cọc 600k -> Doanh thu là 600k.
-		# Nếu khách dùng 700k nhưng cọc 600k -> Doanh thu là 700k.
+		tong_tien_thuc_te = bill_data["tong_thanh_toan"]
+		tien_da_coc = bill_data.get("tien_da_coc", 0)
+
+
 		doanh_thu_chot = max(tong_tien_thuc_te, tien_da_coc)
 
-		# Kiểm tra xem đơn này đã có hóa đơn (do thanh toán online) chưa
 		hoa_don = HoaDon.query.filter_by(ma_dat_phong=dp.id).first()
 
 		if hoa_don:
-			# === TRƯỜNG HỢP A: ĐÃ CÓ HÓA ĐƠN ONLINE ===
-			# Cập nhật lại các thông tin chi tiết (do có thể gọi thêm món ăn)
+
 			hoa_don.ma_nv = current_user.id
 			hoa_don.thoi_gian_lap = datetime.now()
 			hoa_don.tong_tien = bill_data["tong_tam_tinh"]
 			hoa_don.giam_gia = bill_data["giam_gia"]
 			hoa_don.vat = bill_data["vat"]
-			hoa_don.tong_thanh_toan = doanh_thu_chot  # Lưu doanh thu chốt
+			hoa_don.tong_thanh_toan = doanh_thu_chot
 			hoa_don.da_thanh_toan = True
 
-			# Note thêm phương thức thanh toán nếu khách phải trả thêm tiền mặt
+
 			if tong_tien_thuc_te > tien_da_coc:
 				if hoa_don.cong_thanh_toan and 'Cash' not in hoa_don.cong_thanh_toan:
 					hoa_don.cong_thanh_toan = f"{hoa_don.cong_thanh_toan} + Cash"
 		else:
-			# === TRƯỜNG HỢP B: CHƯA CÓ HÓA ĐƠN (Khách trả sau toàn bộ) ===
+
 			hoa_don = HoaDon(
 				ma_dat_phong=dp.id,
 				ma_nv=current_user.id,
@@ -523,17 +491,15 @@ def api_thanh_toan_hoan_tat():
 				giam_gia=bill_data["giam_gia"],
 				vat=bill_data["vat"],
 				tong_thanh_toan=doanh_thu_chot,
-				cong_thanh_toan='cash',  # Mặc định trả tiền mặt tại quầy
+				cong_thanh_toan='cash',
 				da_thanh_toan=True
 			)
 			db.session.add(hoa_don)
-			db.session.flush()  # Để sinh ID cho bước lưu lịch sử thẻ
+			db.session.flush()
 
-		# 4. Lưu lịch sử thẻ (Nếu có giảm giá) - Yêu cầu 5
 		if bill_data["giam_gia"] > 0:
 			the = dp.khachhang.the_thanh_vien
 			if the:
-				# Kiểm tra xem đã lưu lịch sử cho hóa đơn này chưa để tránh lưu đè
 				ls_exist = LichSuDungThe.query.filter_by(hoa_don_id=hoa_don.id).first()
 				if not ls_exist:
 					ls = LichSuDungThe(
@@ -543,8 +509,6 @@ def api_thanh_toan_hoan_tat():
 						so_tien_giam=bill_data["giam_gia"]
 					)
 					db.session.add(ls)
-
-		# 5. Cập nhật trạng thái Đơn & Phòng
 		dp.trang_thai = TrangThaiDatPhong.Hoan_Thanh
 		dp.phonghat.trang_thai = TrangThaiPhong.Trong
 
