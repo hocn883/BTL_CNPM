@@ -44,7 +44,7 @@ def index():
     return render_template("index.html", cate=cate, phongs=phongs, sl_nguoi=sl_nguoi, start_time=start_time, date=date,
                            hours=hours, err_msg=err_msg)
 
-
+#dat lich tim kiem trang buoc 2
 @app.route("/datlich", methods=["GET", "POST"])
 def datlich():
 
@@ -173,7 +173,7 @@ def datphong(loaiphong):
 			return redirect(url_for("step02", id=id, hours=hours, date=date, time_slot=time_slot))
 	return render_template("phonghat.html", p=phong, err_msg=err_msg, today=today, hours=hour)
 
-
+#buoc thu 2
 @app.route("/step02", methods=["GET", "POST"])
 def step02():
     id = request.args.get("id")
