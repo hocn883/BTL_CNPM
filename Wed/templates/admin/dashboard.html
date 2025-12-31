@@ -2,49 +2,139 @@
 {% block body %}
 
 <div class="container-fluid">
-	<h1 class="mt-4">Dashboard</h1>
+    <h1 class="mt-4 mb-4">Báo cáo doanh thu</h1>
 
-	<div class="row">
-		<div class="col-md-6">
-			<div class="card">
-				<div class="card-body">
-					<h5>Tổng đặt phòng</h5>
-					<h2>{{ total_booking }}</h2>
-				</div>
-			</div>
-		</div>
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card text-white bg-info mb-3">
+                <div class="card-header">Đơn đặt phòng</div>
+                <div class="card-body">
+                    <h2 class="card-title" style="font-size: 2rem;">{{ total_booking }}</h2>
+                </div>
+            </div>
+        </div>
 
-		<div class="col-md-6">
-			<div class="card">
-				<div class="card-body">
-					<h5>Tổng doanh thu</h5>
-					<h2>{{ "{:,.0f}".format(total_revenue) }} ₫</h2>
-				</div>
-			</div>
-		</div>
-	</div>
+        <div class="col-md-4">
+            <div class="card text-white bg-success mb-3">
+                <div class="card-header">Doanh thu tuần này</div>
+                <div class="card-body">
+                    <h2 class="card-title" style="font-size: 2rem;">{{ "{:,.0f}".format(week_revenue) }} ₫</h2>
+                </div>
+            </div>
+        </div>
 
-	<div class="card mt-4">
-		<div class="card-body">
-			<canvas id="bookingChart"></canvas>
-		</div>
-	</div>
+        <div class="col-md-4">
+            <div class="card text-white bg-primary mb-3">
+                <div class="card-header">Tổng doanh thu (All time)</div>
+                <div class="card-body">
+                    <h2 class="card-title" style="font-size: 2rem;">{{ "{:,.0f}".format(total_revenue) }} ₫</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+
+        <div class="col-md-8">
+            <div class="card h-100">
+                <div class="card-header bg-dark text-white">
+                    <i class="fas fa-chart-line"></i> Xu hướng doanh thu (7 ngày qua)
+                </div>
+                <div class="card-body">
+                    <canvas id="revenueChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-header bg-warning text-dark">
+                    <i class="fas fa-list"></i> Doanh thu hôm nay theo phòng
+                </div>
+                <div class="card-body p-0">
+                    <table class="table table-striped mb-0">
+                        <thead>
+                            <tr>
+                                <th>Tên phòng</th>
+                                <th class="text-right">Doanh thu</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if stats_today %}
+                                {% for item in stats_today %}
+                                <tr>
+                                    <td>{{ item[0] }}</td>
+                                    <td class="text-right font-weight-bold text-success">
+                                        {{ "{:,.0f}".format(item[1]) }} ₫
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr>
+                                    <td colspan="2" class="text-center text-muted py-3">
+                                        Hôm nay chưa có doanh thu
+                                    </td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
-const ctx = document.getElementById("bookingChart");
+    const ctx = document.getElementById("revenueChart");
 
-new Chart(ctx, {
-	type: "bar",
-	data: {
-		labels: ["Phòng VIP", "Family", "Standard"],
-		datasets: [{
-			label: "Số lượt đặt",
-			data: [12, 8, 15],
-		}]
-	}
-});
+    // Lấy dữ liệu từ Python truyền sang (Safe để tránh lỗi kí tự)
+    const labels = {{ chart_labels | tojson | safe }};
+    const dataValues = {{ chart_data | tojson | safe }};
+
+    new Chart(ctx, {
+        type: "line", // Đổi sang biểu đồ đường cho xu hướng
+        data: {
+            labels: labels,
+            datasets: [{
+                label: "Doanh thu (VNĐ)",
+                data: dataValues,
+                borderColor: "#0ea5e9", // Màu xanh dương chủ đạo của bạn
+                backgroundColor: "rgba(14, 165, 233, 0.2)",
+                borderWidth: 2,
+                fill: true,
+                tension: 0.3 // Làm mềm đường cong
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        callback: function(value) {
+                            // Định dạng tiền tệ trục Y
+                            return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(value);
+                        }
+                    }
+                }
+            },
+            plugins: {
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            let label = context.dataset.label || '';
+                            if (label) {
+                                label += ': ';
+                            }
+                            label += new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(context.raw);
+                            return label;
+                        }
+                    }
+                }
+            }
+        }
+    });
 </script>
 
 {% endblock %}

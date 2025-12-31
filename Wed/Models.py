@@ -2,7 +2,6 @@ import enum
 import hashlib
 from datetime import datetime
 from enum import Enum
-from Wed._init_ import db
 
 from flask_login import UserMixin
 from sqlalchemy import Column, Integer, String, Float, ForeignKey, DateTime
@@ -40,11 +39,17 @@ class KhachHang(User):
 	dat_phongs = relationship("DatPhong", backref="khachhang")
 	the_thanh_vien = relationship("TheThanhVien", backref="khachhang", uselist=False)
 
+	def __str__(self):
+		return self.ten
+
 
 class NhanVien(User):
 	ten_nv = Column(String(100), nullable=False)
 	userrole = Column(db.Enum(Role), default=Role.USER, nullable=False)
 	hoa_dons = relationship("HoaDon", backref="nhanvien")
+
+	def __str__(self):
+		return self.ten_nv
 
 
 class TrangThaiPhong(Enum):

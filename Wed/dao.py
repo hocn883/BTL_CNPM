@@ -3,7 +3,7 @@ import json
 import os
 from datetime import datetime, timedelta
 
-from sqlalchemy import or_, extract
+from sqlalchemy import or_, extract, func
 
 from Wed.Models import HoaDon
 from Wed.Models import PhongHat, User, KhachHang, DatPhong, LoaiPhong, TrangThaiDatPhong, NhanVien, \
@@ -140,7 +140,7 @@ def count_PhongDangHoatDong():
 
 def count_DatPhong_XacNhan():
 	return DatPhong.query.filter(
-		DatPhong.trang_thai == TrangThaiDatPhong.Xac_Nhan
+		DatPhong.trang_thai != TrangThaiDatPhong.Da_Huy
 	).count()
 
 
@@ -158,3 +158,47 @@ def dem_so_luot_dat_trong_thang(ma_kh):
 		DatPhong.trang_thai != TrangThaiDatPhong.Da_Huy  # Chỉ tính đơn thành công
 	).count()
 	return count
+
+
+def thong_ke_doanh_thu_phong_hom_nay():
+	today = datetime.now().date()
+	return (
+		db.session.query(
+			PhongHat.ten_phong,
+			func.sum(HoaDon.tong_thanh_toan)
+		)
+		.join(DatPhong, HoaDon.ma_dat_phong == DatPhong.id)
+		.join(PhongHat, DatPhong.ma_phong == PhongHat.id)
+		.filter(func.date(HoaDon.thoi_gian_lap) == today)
+		.group_by(PhongHat.ten_phong)
+		.all()
+	)
+
+
+def thong_ke_doanh_thu_7_ngay():
+	# Lấy 7 ngày trước đến nay
+	today = datetime.now().date()
+	start_date = today - timedelta(days=6)
+
+	results = (
+		db.session.query(
+			func.date(HoaDon.thoi_gian_lap),
+			func.sum(HoaDon.tong_thanh_toan)
+		)
+		.filter(func.date(HoaDon.thoi_gian_lap) >= start_date)
+		.group_by(func.date(HoaDon.thoi_gian_lap))
+		.order_by(func.date(HoaDon.thoi_gian_lap))
+		.all()
+	)
+	return results
+
+
+def tong_doanh_thu_tuan():
+	today = datetime.now()
+	# Tuần tính từ thứ 2 đầu tuần
+	start_week = today - timedelta(days=today.weekday())
+
+	result = db.session.query(func.sum(HoaDon.tong_thanh_toan)) \
+		.filter(HoaDon.thoi_gian_lap >= start_week).scalar()
+
+	return result if result else 0

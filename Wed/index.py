@@ -10,7 +10,8 @@ from Wed import dao
 from Wed.Models import (PhongHat, KhachHang, NhanVien, DatPhong, TrangThaiPhong, TheThanhVien, \
 						TrangThaiDatPhong, MonAn, MonAnPhong, HoaDon, LichSuDungThe)
 from Wed._init_ import app, login, db
-from Wed.admin.views import MonAnAdmin, DashboardView, PhongHatAdmin, KhachHangAdmin, NhanVienAdmin
+from Wed.admin.views import MonAnAdmin, DashboardView, PhongHatAdmin, KhachHangAdmin, NhanVienAdmin, \
+	HoaDonAdmin
 from Wed.cap_nhat_phong import cap_nhat_trang_thai
 
 
@@ -417,11 +418,11 @@ def api_xoa_mon():
 
 admin = Admin(app=app, index_view=DashboardView(name="Dashboard"))
 
-# admin.add_view(DashboardView(name="Dashboard", endpoint="dashboard"))
 admin.add_view(PhongHatAdmin(PhongHat, db.session, name="Phòng hát"))
 admin.add_view(KhachHangAdmin(KhachHang, db.session, name="Khách hàng"))
 admin.add_view(NhanVienAdmin(NhanVien, db.session, name="Nhân viên"))
 admin.add_view(MonAnAdmin(MonAn, db.session, name="Món ăn"))
+admin.add_view(HoaDonAdmin(HoaDon, db.session, name="Hóa đơn"))
 
 if __name__ == "__main__":
 	app.run(debug=True)
