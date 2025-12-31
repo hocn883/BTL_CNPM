@@ -57,7 +57,7 @@ def search_phongTrong(start_dt, end_dt, suc_chua):
 		.filter(
 			DatPhong.thoi_gian_bat_dau < end_dt,
 			DatPhong.thoi_gian_ket_thuc > start_dt
-		).filter(DatPhong.trang_thai == TrangThaiDatPhong.Xac_Nhan)
+		).filter(DatPhong.trang_thai == TrangThaiDatPhong.Xac_Nhan or DatPhong.trang_thai==TrangThaiDatPhong.Dang_Hoat_Dong)
 		.with_entities(DatPhong.ma_phong)
 		.subquery()
 	)
@@ -96,7 +96,7 @@ def check_phongTrong(now, loaiphong):
 		.filter(
 			DatPhong.thoi_gian_bat_dau < ket_thuc,
 			DatPhong.thoi_gian_ket_thuc > bat_dau
-		).filter(DatPhong.trang_thai == TrangThaiDatPhong.Xac_Nhan)
+		).filter(DatPhong.trang_thai == TrangThaiDatPhong.Xac_Nhan or DatPhong.trang_thai==TrangThaiDatPhong.Dang_Hoat_Dong)
 		.with_entities(DatPhong.ma_phong)
 		.subquery()
 	)

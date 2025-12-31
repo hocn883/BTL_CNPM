@@ -44,20 +44,6 @@ def index():
     return render_template("index.html", cate=cate, phongs=phongs, sl_nguoi=sl_nguoi, start_time=start_time, date=date,
                            hours=hours, err_msg=err_msg)
 
-#dat lich tim kiem trang buoc 2
-@app.route("/datlich", methods=["GET", "POST"])
-def datlich():
-
-	id = request.args.get("phong_id")
-	phong = dao.get_phong_by_id(id)
-	hours = request.args.get("hours", type=float)
-	date = request.args.get("date")
-	time_slot = request.args.get("start_time")
-	if request.method == "POST":
-		return redirect(
-			url_for("step03", id=id, phong=phong, hours=hours, date=date, time_slot=time_slot))
-	return render_template("step2.html", p=phong, hours=hours, date=date, time_slot=time_slot)
-
 
 @app.route("/Login", methods=["GET", "POST"])
 def Login():
@@ -138,6 +124,19 @@ def Home():
     dao.kiemtra_DP()
 
     return render_template("Home.html", ds=ds, ds2=ds2)
+#dat lich tim kiem trang buoc 2
+@app.route("/datlich", methods=["GET", "POST"])
+def datlich():
+
+	id = request.args.get("phong_id")
+	phong = dao.get_phong_by_id(id)
+	hours = request.args.get("hours", type=float)
+	date = request.args.get("date")
+	time_slot = request.args.get("start_time")
+	if request.method == "POST":
+		return redirect(
+			url_for("step03", id=id, phong=phong, hours=hours, date=date, time_slot=time_slot))
+	return render_template("step2.html", p=phong, hours=hours, date=date, time_slot=time_slot)
 
 # Đặt phòng ngay đặt theo lại phòng
 @app.route("/datphong/<string:loaiphong>", methods=["GET", "POST"])
