@@ -124,28 +124,19 @@
                         <form method="post">
                             <div class="mb-3">
                                 <label class="form-label small mb-1">Phương thức thanh toán</label>
-                                <select name="payment_method" class="form-select form-select-sm">
+                                <select id="payment_method" name="payment_method"
+                                        class="form-select form-select-sm">
                                     <option value="cash" selected>Thanh toán tại quầy</option>
-                                    <option value="momo">Ví Momo</option>
-                                    <option value="bank">Chuyển khoản ngân hàng</option>
-                                    <option value="card">Thẻ tín dụng / ghi nợ</option>
+                                    <option value="stripe">Thẻ tín dụng / ghi nợ</option>
                                 </select>
                             </div>
-                            <div class="mb-3">
-                                <label class="form-label small mb-1">Ghi chú cho quán (nếu
-                                    có)</label>
-                                <textarea name="note" rows="3"
-                                          class="form-control form-control-sm"
-                                          placeholder="Ví dụ: cần chuẩn bị thêm bánh sinh nhật, trang trí bóng bay..."></textarea>
-                            </div>
                             <div class="d-grid gap-2">
-                                <button type="sumbit"
+                                <button type="button"
                                         onclick="datPhong({{p.id}},'{{time_slot}}','{{date}}',{{hours}})"
                                         class="btn btn-primary rounded-pill w-100">
                                     Xác nhận
                                 </button>
-                                <a href=""
-                                   class="btn btn-outline-secondary rounded-pill">
+                                <a href="" class="btn btn-outline-secondary rounded-pill">
                                     Quay lại bước trước
                                 </a>
                             </div>

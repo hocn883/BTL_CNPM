@@ -4,7 +4,7 @@ from datetime import datetime
 from enum import Enum
 
 from flask_login import UserMixin
-from sqlalchemy import Column, Integer, String, Float, ForeignKey, DateTime
+from sqlalchemy import Column, Integer, String, Float, ForeignKey, DateTime, Boolean
 from sqlalchemy.orm import relationship
 
 from Wed._init_ import db, app
@@ -98,6 +98,9 @@ class HoaDon(BaseModel):
 	giam_gia = Column(Float, default=0.0)
 	vat = Column(Float, default=0.0)
 	tong_thanh_toan = Column(Float, default=0.0)
+	cong_thanh_toan = Column(String(50), default='cash')  # Lưu: 'stripe', 'cash'...
+	da_thanh_toan = Column(Boolean, default=False)  # Lưu: True/False
+	ma_giao_dich_online = Column(String(100))
 
 
 class MonAn(BaseModel):

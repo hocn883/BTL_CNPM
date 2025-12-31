@@ -1,0 +1,28 @@
+{% extends 'layout/base.html' %}
+
+{% block content %}
+<div class="container py-5 text-center">
+    <div class="card shadow-sm border-0 rounded-4 mx-auto" style="max-width: 500px;">
+        <div class="card-body p-5">
+            <div class="mb-4 text-success">
+                <i class="fas fa-check-circle" style="font-size: 4rem;"></i>
+            </div>
+            
+            <h2 class="h4 fw-bold text-success mb-3">Thanh toán thành công!</h2>
+            
+            <p class="text-muted mb-4">
+                {{ msg }}
+            </p>
+
+            <div class="d-grid gap-2">
+                <a href="{{ url_for('Home') }}" class="btn btn-primary rounded-pill">
+                    Xem lịch sử đặt phòng
+                </a>
+                <a href="{{ url_for('index') }}" class="btn btn-outline-secondary rounded-pill">
+                    Về trang chủ
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
