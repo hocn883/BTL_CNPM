@@ -64,9 +64,10 @@ class LoaiPhong(Enum):
 
 
 class TrangThaiDatPhong(Enum):
-	Da_Huy = 1
-	Xac_Nhan = 2
-	Hoan_Thanh = 3
+    Da_Huy = 1
+    Xac_Nhan = 2
+    Hoan_Thanh = 3
+    Dang_Hoat_Dong = 4
 
 
 class PhongHat(BaseModel):
@@ -137,5 +138,6 @@ class LichSuDungThe(BaseModel):
 
 
 if __name__ == "__main__":
-	with app.app_context():
-		db.session.commit()
+    with app.app_context():
+
+        db.session.commit()

@@ -5,6 +5,7 @@ import stripe
 from flask import render_template, request, redirect, url_for, jsonify
 from flask_admin import Admin
 from flask_login import login_user, current_user, logout_user, login_required
+from sqlalchemy import or_
 
 from Wed import Time
 from Wed import dao
@@ -189,10 +190,31 @@ def logout():
 
 @app.route("/Home")
 def Home():
-	ds = DatPhong.query.filter_by(ma_kh=current_user.id,
-								  trang_thai=TrangThaiDatPhong.Xac_Nhan).all()
-	ds2 = DatPhong.query.filter_by(ma_kh=current_user.id, trang_thai=TrangThaiDatPhong.Da_Huy).all()
-	return render_template("Home.html", ds=ds, ds2=ds2)
+    ds = DatPhong.query.filter(
+        DatPhong.ma_kh == current_user.id,
+        or_(
+            DatPhong.trang_thai == TrangThaiDatPhong.Xac_Nhan,
+            DatPhong.trang_thai == TrangThaiDatPhong.Dang_Hoat_Dong
+        )
+    ).all()
+
+    ds2 = DatPhong.query.filter_by(ma_kh=current_user.id, trang_thai=TrangThaiDatPhong.Da_Huy).all()
+    dao.kiemtra_DP()
+
+    return render_template("Home.html", ds=ds, ds2=ds2)
+#dat lich tim kiem trang buoc 2
+@app.route("/datlich", methods=["GET", "POST"])
+def datlich():
+
+	id = request.args.get("phong_id")
+	phong = dao.get_phong_by_id(id)
+	hours = request.args.get("hours", type=float)
+	date = request.args.get("date")
+	time_slot = request.args.get("start_time")
+	if request.method == "POST":
+		return redirect(
+			url_for("step03", id=id, phong=phong, hours=hours, date=date, time_slot=time_slot))
+	return render_template("step2.html", p=phong, hours=hours, date=date, time_slot=time_slot)
 
 
 # Đặt phòng ngay đặt theo lại phòng
@@ -229,7 +251,7 @@ def datphong(loaiphong):
 			return redirect(url_for("step02", id=id, hours=hours, date=date, time_slot=time_slot))
 	return render_template("phonghat.html", p=phong, err_msg=err_msg, today=today, hours=hour)
 
-
+#buoc thu 2
 @app.route("/step02", methods=["GET", "POST"])
 def step02():
 	id = request.args.get("id")
@@ -241,6 +263,7 @@ def step02():
 	# 	return redirect(
 	# 		url_for("step03", id=id, phong=phong, hours=hours, date=date, time_slot=time_slot))
 	return render_template("step2.html", p=phong, hours=hours, date=date, time_slot=time_slot)
+
 
 
 @app.route("/api/datphong", methods=["GET", "POST"])
@@ -298,10 +321,11 @@ def api_datphong():
 @app.route("/api/huyphong/<int:huyphongId>", methods=["POST"])
 @login_required
 def api_delete_datphong(huyphongId):
-	dp = DatPhong.query.get(huyphongId)
-	dp.trang_thai = TrangThaiDatPhong.Da_Huy
-	db.session.commit()
-	return jsonify(ok=True)
+    flag=None
+    dp = DatPhong.query.get(huyphongId)
+    dp.trang_thai = TrangThaiDatPhong.Da_Huy
+    db.session.commit()
+    return jsonify(ok=True)
 
 
 @app.route("/step3", methods=["GET", "POST"])
@@ -336,10 +360,10 @@ def nhanvien():
 				break
 
 		if p.don_dang_hoat_dong:
-			# Gọi hàm tính toán chung
+
 			bill = tinh_toan_hoa_don(p.don_dang_hoat_dong)
 
-			# Gán dữ liệu vào object để hiển thị ra HTML
+
 			p.bill_info = bill
 
 	count_phong = dao.count_PhongHat()
@@ -360,13 +384,10 @@ def load_user(id):
 
 
 def tinh_toan_hoa_don(don_dat_phong):
-	# A. Tính tiền phòng
 	now = datetime.now()
 	duration = now - don_dat_phong.thoi_gian_bat_dau
 	hours = duration.total_seconds() / 3600
 	tien_phong = int(hours * don_dat_phong.phonghat.gia_theo_gio * 1000)
-
-	# B. Tính tiền ăn (Dịch vụ) - Yêu cầu 2
 	tien_an = 0
 	ds_mon = []
 	for item in don_dat_phong.mon_an_phongs:
@@ -380,12 +401,7 @@ def tinh_toan_hoa_don(don_dat_phong):
 		})
 
 	tong_tam_tinh = tien_phong + tien_an
-
-	# C. Tính giảm giá (Khách thân thiết) - Yêu cầu 5
 	giam_gia = 0
-
-	# Nếu khách đặt >= 10 lần trong tháng (bao gồm cả đơn này)
-	# Lưu ý: logic đếm cần tùy chỉnh nếu đơn hiện tại chưa tính là hoàn thành
 	so_luot = dao.dem_so_luot_dat_trong_thang(don_dat_phong.ma_kh)
 	if so_luot >= 10:
 		giam_gia = int(tong_tam_tinh * 0.05)  # Giảm 5%
@@ -435,20 +451,14 @@ def api_them_mon():
 		dat_phong_id = data.get("dat_phong_id")
 		mon_an_id = data.get("mon_an_id")
 		so_luong = int(data.get("so_luong", 1))
-
-		# Kiểm tra đơn
 		dp = DatPhong.query.get(dat_phong_id)
 		if not dp or dp.trang_thai != TrangThaiDatPhong.Xac_Nhan:
 			return jsonify({"ok": False, "msg": "Đơn phòng không hợp lệ"}), 400
-
-		# Kiểm tra xem món này đã được gọi trong đơn này chưa để cộng dồn
 		existing_item = MonAnPhong.query.filter_by(ma_dat_phong=dat_phong_id,
 												   ma_mon=mon_an_id).first()
-
 		if existing_item:
 			existing_item.so_luong += so_luong
 		else:
-			# Tạo mới (Lưu ý: dùng 'ma_mon' như trong Model)
 			new_item = MonAnPhong(ma_dat_phong=dat_phong_id, ma_mon=mon_an_id, so_luong=so_luong)
 			db.session.add(new_item)
 
@@ -555,8 +565,6 @@ def api_xoa_mon():
 		data = request.json
 		dat_phong_id = data.get("dat_phong_id")
 		mon_an_id = data.get("mon_an_id")
-
-		# Tìm món ăn trong bảng MonAnPhong để xóa
 		item = MonAnPhong.query.filter_by(ma_dat_phong=dat_phong_id, ma_mon=mon_an_id).first()
 
 		if item:
