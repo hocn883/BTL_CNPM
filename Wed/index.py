@@ -176,6 +176,7 @@ def step02():
     return render_template("step2.html", p=phong, hours=hours, date=date, time_slot=time_slot)
 
 
+
 @app.route("/api/datphong", methods=["GET", "POST"])
 def api_datphong():
     id = request.json.get("id")
@@ -280,6 +281,7 @@ def tinh_toan_hoa_don(don_dat_phong):
 
 	# C. Tính giảm giá (Khách thân thiết) - Yêu cầu 5
 	giam_gia = 0
+
 	# Nếu khách đặt >= 10 lần trong tháng (bao gồm cả đơn này)
 	# Lưu ý: logic đếm cần tùy chỉnh nếu đơn hiện tại chưa tính là hoàn thành
 	so_luot = dao.dem_so_luot_dat_trong_thang(don_dat_phong.ma_kh)
@@ -287,11 +289,7 @@ def tinh_toan_hoa_don(don_dat_phong):
 		giam_gia = int(tong_tam_tinh * 0.05)  # Giảm 5%
 
 	tien_sau_giam = tong_tam_tinh - giam_gia
-
-	# D. Tính VAT 10% - Yêu cầu 3
 	vat = int(tien_sau_giam * 0.1)
-
-	# E. Tổng thanh toán cuối cùng
 	tong_thanh_toan = tien_sau_giam + vat
 
 	return {
@@ -301,7 +299,8 @@ def tinh_toan_hoa_don(don_dat_phong):
 		"tong_tam_tinh": tong_tam_tinh,
 		"giam_gia": giam_gia,
 		"vat": vat,
-		"tong_thanh_toan": tong_thanh_toan
+		"tong_thanh_toan": tong_thanh_toan,
+		"so_luot_dat": so_luot
 	}
 
 

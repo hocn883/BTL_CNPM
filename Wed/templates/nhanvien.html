@@ -120,7 +120,7 @@
                                                            class="text-danger text-decoration-none me-2 fw-bold"
                                                            onclick="xoaMon('{{ p.don_dang_hoat_dong.id }}', '{{ mon.id }}', '{{ p.id }}')"
                                                            title="Xóa món này">
-                                                           ✕
+                                                           X
                                                         </a>
                                                         {{ mon.sl }}x {{ mon.ten }}
                                                     </span>
@@ -142,6 +142,20 @@
                                     <div class="d-flex justify-content-between small">
                                         <span>Tạm tính:</span>
                                         <span id="tong_tam_tinh_{{p.id}}">{{ "{:,.0f}".format(p.bill_info.tong_tam_tinh) }}đ</span>
+                                    </div>
+
+                                    <div class="d-flex justify-content-between small mt-1">
+                                        <span class="text-muted">Lượt đặt tháng này:</span>
+                                        <span>
+                                            <span class="fw-bold {{ 'text-success' if p.bill_info.so_luot_dat >= 10 else 'text-danger' }}">
+                                                {{ p.bill_info.so_luot_dat }}/10
+                                            </span>
+                                            {% if p.bill_info.so_luot_dat < 10 %}
+                                                <span class="text-muted fst-italic ms-1" style="font-size: 0.9em;">
+                                                    (Còn {{ 10 - p.bill_info.so_luot_dat }} lượt)
+                                                </span>
+                                            {% endif %}
+                                        </span>
                                     </div>
 
                                     <div class="d-flex justify-content-between small text-success"
