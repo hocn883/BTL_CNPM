@@ -18,7 +18,8 @@
             <div class="card text-white bg-success mb-3">
                 <div class="card-header">Doanh thu tuần này</div>
                 <div class="card-body">
-                    <h2 class="card-title" style="font-size: 2rem;">{{ "{:,.0f}".format(week_revenue) }} ₫</h2>
+                    <h2 class="card-title" style="font-size: 2rem;">{{
+                        "{:,.0f}".format(week_revenue) }} ₫</h2>
                 </div>
             </div>
         </div>
@@ -27,7 +28,8 @@
             <div class="card text-white bg-primary mb-3">
                 <div class="card-header">Tổng doanh thu (All time)</div>
                 <div class="card-body">
-                    <h2 class="card-title" style="font-size: 2rem;">{{ "{:,.0f}".format(total_revenue) }} ₫</h2>
+                    <h2 class="card-title" style="font-size: 2rem;">{{
+                        "{:,.0f}".format(total_revenue) }} ₫</h2>
                 </div>
             </div>
         </div>
@@ -54,30 +56,45 @@
                 <div class="card-body p-0">
                     <table class="table table-striped mb-0">
                         <thead>
-                            <tr>
-                                <th>Tên phòng</th>
-                                <th class="text-right">Doanh thu</th>
-                            </tr>
+                        <tr>
+                            <th>Tên phòng</th>
+                            <th class="text-right">Doanh thu</th>
+                        </tr>
                         </thead>
                         <tbody>
-                            {% if stats_today %}
-                                {% for item in stats_today %}
-                                <tr>
-                                    <td>{{ item[0] }}</td>
-                                    <td class="text-right font-weight-bold text-success">
-                                        {{ "{:,.0f}".format(item[1]) }} ₫
-                                    </td>
-                                </tr>
-                                {% endfor %}
-                            {% else %}
-                                <tr>
-                                    <td colspan="2" class="text-center text-muted py-3">
-                                        Hôm nay chưa có doanh thu
-                                    </td>
-                                </tr>
-                            {% endif %}
+                        {% if stats_today %}
+                        {% for item in stats_today %}
+                        <tr>
+                            <td>{{ item[0] }}</td>
+                            <td class="text-right font-weight-bold text-success">
+                                {{ "{:,.0f}".format(item[1]) }} ₫
+                            </td>
+                        </tr>
+                        {% endfor %}
+                        {% else %}
+                        <tr>
+                            <td colspan="2" class="text-center text-muted py-3">
+                                Hôm nay chưa có doanh thu
+                            </td>
+                        </tr>
+                        {% endif %}
                         </tbody>
                     </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <i class="fas fa-chart-bar"></i> Tỷ trọng doanh thu theo Loại phòng
+                </div>
+                <div class="card-body">
+                    <div style="height: 350px;">
+                        <canvas id="typeChart"></canvas>
+                    </div>
                 </div>
             </div>
         </div>
@@ -89,8 +106,8 @@
     const ctx = document.getElementById("revenueChart");
 
     // Lấy dữ liệu từ Python truyền sang (Safe để tránh lỗi kí tự)
-    const labels = {{ chart_labels | tojson | safe }};
-    const dataValues = {{ chart_data | tojson | safe }};
+    const labels = {{chart_labels | tojson | safe}};
+    const dataValues = {{ chart_data | tojson | safe}};
 
     new Chart(ctx, {
         type: "line", // Đổi sang biểu đồ đường cho xu hướng
@@ -112,9 +129,12 @@
                 y: {
                     beginAtZero: true,
                     ticks: {
-                        callback: function(value) {
+                        callback: function (value) {
                             // Định dạng tiền tệ trục Y
-                            return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(value);
+                            return new Intl.NumberFormat('vi-VN', {
+                                style: 'currency',
+                                currency: 'VND'
+                            }).format(value);
                         }
                     }
                 }
@@ -122,12 +142,15 @@
             plugins: {
                 tooltip: {
                     callbacks: {
-                        label: function(context) {
+                        label: function (context) {
                             let label = context.dataset.label || '';
                             if (label) {
                                 label += ': ';
                             }
-                            label += new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(context.raw);
+                            label += new Intl.NumberFormat('vi-VN', {
+                                style: 'currency',
+                                currency: 'VND'
+                            }).format(context.raw);
                             return label;
                         }
                     }
@@ -135,6 +158,69 @@
             }
         }
     });
+
+    // === 2. BIỂU ĐỒ CỘT (Doanh thu theo Loại phòng) - MỚI ===
+    const ctxType = document.getElementById("typeChart");
+
+    // Kiểm tra xem biến type_labels có tồn tại không (được truyền từ Python sang chưa)
+    // Nếu Python chưa gửi sang thì dùng mảng rỗng để tránh lỗi JS
+    const typeLabels = {{ type_labels | default([]) | tojson | safe }};
+    const typeData = {{ type_data | default([]) | tojson | safe }};
+
+    if (ctxType) {
+        new Chart(ctxType, {
+            type: "bar",
+            data: {
+                labels: typeLabels,
+                datasets: [{
+                    label: "Tổng Doanh thu",
+                    data: typeData,
+                    backgroundColor: [
+                        "rgba(255, 99, 132, 0.7)",  // Đỏ
+                        "rgba(54, 162, 235, 0.7)",  // Xanh dương
+                        "rgba(255, 206, 86, 0.7)",  // Vàng
+                        "rgba(75, 192, 192, 0.7)",  // Xanh ngọc
+                        "rgba(153, 102, 255, 0.7)"  // Tím
+                    ],
+                    borderColor: [
+                        "rgba(255, 99, 132, 1)",
+                        "rgba(54, 162, 235, 1)",
+                        "rgba(255, 206, 86, 1)",
+                        "rgba(75, 192, 192, 1)",
+                        "rgba(153, 102, 255, 1)"
+                    ],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false, // Để biểu đồ tự co giãn theo chiều cao div cha
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(value) {
+                                return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(value);
+                            }
+                        }
+                    }
+                },
+                plugins: {
+                    legend: { display: false }, // Ẩn chú thích (vì mỗi cột 1 màu rồi)
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                let label = context.dataset.label || '';
+                                if (label) label += ': ';
+                                label += new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(context.raw);
+                                return label;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
 </script>
 
 {% endblock %}

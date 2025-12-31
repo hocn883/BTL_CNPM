@@ -202,3 +202,16 @@ def tong_doanh_thu_tuan():
 		.filter(HoaDon.thoi_gian_lap >= start_week).scalar()
 
 	return result if result else 0
+
+
+def thong_ke_doanh_thu_theo_loai_phong():
+	return (
+		db.session.query(
+			PhongHat.loai_phong,
+			func.sum(HoaDon.tong_thanh_toan)
+		)
+		.join(DatPhong, HoaDon.ma_dat_phong == DatPhong.id)
+		.join(PhongHat, DatPhong.ma_phong == PhongHat.id)
+		.group_by(PhongHat.loai_phong)
+		.all()
+	)

@@ -1,6 +1,7 @@
 from flask import redirect, url_for
 from flask_admin import expose, AdminIndexView
 from flask_admin.contrib.sqla import ModelView
+from markupsafe import Markup
 
 from Wed import dao
 
@@ -10,9 +11,9 @@ class SecureModelView(ModelView):
 		return True
 
 	# return (
-	# 		current_user.is_authenticated
-	# 		and hasattr(current_user, "userrole")
-	# 		and current_user.userrole == Role.ADMIN
+	#     current_user.is_authenticated
+	#     and hasattr(current_user, "userrole")
+	#     and current_user.userrole == Role.ADMIN
 	# )
 
 	def inaccessible_callback(self, name, **kwargs):
@@ -21,12 +22,20 @@ class SecureModelView(ModelView):
 	can_view_details = True
 
 
+# Hàm định dạng tiền
+def _format_money(view, context, model, name):
+	value = getattr(model, name)
+	if value is None:
+		return ""
+	return "{:,.0f} VNĐ".format(value)
+
+
 class DashboardView(AdminIndexView):
 
 	@expose("/")
 	def index(self):
 		# if not current_user.is_authenticated or current_user.userrole != Role.ADMIN:
-		# 	return self.render("admin/403.html")
+		#  return self.render("admin/403.html")
 
 		# 1. Các số liệu tổng quan
 		total_booking = dao.count_DatPhong_XacNhan()
@@ -68,6 +77,22 @@ class DashboardView(AdminIndexView):
 			# Nếu ngày đó không có trong data_map -> trả về 0
 			chart_data.append(data_map.get(key_str, 0))
 
+		# --- PHẦN MỚI: Xử lý dữ liệu biểu đồ Cột (Loại phòng) ---
+		stats_by_type = dao.thong_ke_doanh_thu_theo_loai_phong()
+
+		type_labels = []
+		type_data = []
+
+		for item in stats_by_type:
+			# item[0] là Enum (LoaiPhong.Vip), ta lấy .name để ra chữ "Vip"
+			if item[0]:
+				type_labels.append(item[0].name)
+			else:
+				type_labels.append("Khác")
+
+			# item[1] là Decimal tiền, ép kiểu float
+			type_data.append(float(item[1]) if item[1] else 0)
+
 		return self.render(
 			"admin/dashboard.html",
 			total_booking=total_booking,
@@ -75,38 +100,93 @@ class DashboardView(AdminIndexView):
 			week_revenue=week_revenue,
 			stats_today=stats_today,
 			chart_labels=chart_labels,
-			chart_data=chart_data
+			chart_data=chart_data,
+			type_labels=type_labels,
+			type_data=type_data
 		)
 
 
 class PhongHatAdmin(SecureModelView):
-	column_list = (
-		"ten_phong",
-		"suc_chua",
-		"trang_thai",
-		"loai_phong",
-		"gia_theo_gio",
-	)
+	column_list = ("img", "ten_phong", "suc_chua", "trang_thai", "loai_phong", "gia_theo_gio")
 	form_excluded_columns = ("dat_phongs",)
+	column_filters = ['trang_thai', 'loai_phong']
+	column_searchable_list = ['ten_phong']
+
+	# --- THÊM LABEL TIẾNG VIỆT ---
+	column_labels = {
+		"img": "Hình ảnh",
+		"ten_phong": "Tên phòng",
+		"suc_chua": "Sức chứa",
+		"trang_thai": "Trạng thái",
+		"loai_phong": "Loại phòng",
+		"gia_theo_gio": "Giá giờ"
+	}
+
+	# Hàm định dạng hiển thị ảnh
+	def _list_thumbnail(view, context, model, name):
+		if not model.img:
+			return ""
+		# Giả sử ảnh lưu trong static/img/
+		return Markup(
+			f'<img src="/static/img/{model.img}" style="width: 50px; height: 50px; object-fit: cover; border-radius: 5px;">')
+
+	# Gán hàm định dạng vào cột 'img'
+	column_formatters = {
+		'img': _list_thumbnail,
+		'gia_theo_gio': _format_money
+	}
 
 
 class KhachHangAdmin(SecureModelView):
 	column_list = ("username", "ten", "sdt", "email")
+	column_searchable_list = ['ten', 'sdt', 'email', 'username']
 	form_excluded_columns = ("dat_phongs", "the_thanh_vien")
+
+	# --- THÊM LABEL TIẾNG VIỆT ---
+	column_labels = {
+		"username": "Tài khoản",
+		"ten": "Tên khách hàng",
+		"sdt": "Số điện thoại",
+		"email": "Email"
+	}
 
 
 class NhanVienAdmin(SecureModelView):
 	column_list = ("username", "ten_nv", "userrole")
 
+	# --- THÊM LABEL TIẾNG VIỆT ---
+	column_labels = {
+		"username": "Tài khoản",
+		"ten_nv": "Tên nhân viên",
+		"userrole": "Vai trò"
+	}
+
 
 class MonAnAdmin(SecureModelView):
 	column_list = ("ten_mon", "gia_niem_yet")
+
+	# --- THÊM LABEL TIẾNG VIỆT ---
+	column_labels = {
+		"ten_mon": "Tên món",
+		"gia_niem_yet": "Giá niêm yết"
+	}
+
+	column_formatters = {
+		'gia_niem_yet': _format_money
+	}
 
 
 class HoaDonAdmin(SecureModelView):
 	# Chọn các cột muốn hiện trong bảng
 	column_list = ("id", "thoi_gian_lap", "tong_tien", "giam_gia", "vat", "tong_thanh_toan",
 				   "nhanvien", "datphong.khachhang")
+	column_filters = ['thoi_gian_lap', 'nhanvien.ten_nv']
+	column_formatters = {
+		'tong_tien': _format_money,
+		'giam_gia': _format_money,
+		'vat': _format_money,
+		'tong_thanh_toan': _format_money
+	}
 
 	column_labels = {
 		"id": "Mã HĐ",
